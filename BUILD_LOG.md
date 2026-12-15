@@ -26,3 +26,19 @@
   entry detail with per-entry signature check, Void), Integrity (Verify chain, stats, simulator).
 - Tests: core 24 ✅, web 14 ✅, assembleDebug ✅. Instrumented tests written (`TrustLayerInstrumentedTest`), not run yet: no device connected.
 - Needs team: run `.\gradlew.bat :app:connectedDebugAndroidTest` with a phone attached.
+
+## Phase 3 — Passport end-to-end
+- core: `Passport` model (spec §11.1), `Aggregates` (integer metrics: median, nearest-rank p10, shares in basis points),
+  `PassportBuilder` (blocked when the chain is broken), `PassportSigning` ("DD-PASSPORT-v1\n" domain), `QrCodec` (DD1 format,
+  raw deflate, 64 KiB inflate cap), plus a first `PlausibilityEngine` (CHAIN_BROKEN, MANUAL_HEAVY, LOW_HISTORY; the rest come in phase 9).
+- **Format decision:** `integrity.flags` lists only codes that fired (spec §11.1's example showed zero counts). With every code
+  listed, the QR was 973 chars; now it is 805, inside the ≈700–900 target. The dashboard shows absent codes as 0 (✓).
+  `shared/test-vectors/passport_sig.json` was generated this way, and Kotlin and TS both pass it.
+- app: `TrustService`, `PassportService` (Keystore-signed), Passport screen (7/30/90-day period, trust score + flags, metrics,
+  full-screen QR at ECC M with max brightness, "Copy as text" for the dashboard's paste box).
+- web: `qrCodec.ts`, `verify.ts` (checklist steps 1–7, offline), `eligibility.ts` (labelled illustrative), `flags.ts`,
+  Scan view (camera / upload / paste), Passport view (badges, metric cards, distribution stats, gauge, checks, eligibility, footer).
+- Tests: core 28 ✅; web 23 ✅ (golden passport, altered payload, non-canonical, bad sig, foreign key, expired, garbage, eligibility).
+- **Needs team (spec §21.5):** create the Firebase project (Spark, Firestore in asia-south1), `npm i -g firebase-tools`,
+  `firebase login`, copy `.firebaserc.example` → `.firebaserc` with the project id, then
+  `cd web; npm run build; cd ..; firebase deploy --only hosting,firestore`. After that, scan the phone QR from the hosted URL.

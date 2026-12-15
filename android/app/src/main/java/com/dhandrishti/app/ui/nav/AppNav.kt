@@ -26,6 +26,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.dhandrishti.app.ui.components.PlaceholderScreen
 import com.dhandrishti.app.ui.home.HomeScreen
+import com.dhandrishti.app.ui.passport.PassportScreen
 import com.dhandrishti.app.ui.onboarding.OnboardingScreen
 import com.dhandrishti.app.ui.integrity.IntegrityScreen
 import com.dhandrishti.app.ui.ledger.LedgerScreen
@@ -83,7 +84,7 @@ fun AppNav(startOnboarding: Boolean) {
             composable(Routes.LEDGER) { LedgerScreen() }
             composable(Routes.UDHAAR) { PlaceholderScreen("Udhaar book") }
             composable(Routes.STOCK) { PlaceholderScreen("Stock") }
-            composable(Routes.PASSPORT) { PlaceholderScreen("Passport") }
+            composable(Routes.PASSPORT) { PassportScreen() }
             composable(Routes.INTEGRITY) { IntegrityScreen() }
             composable(Routes.SETTINGS) { PlaceholderScreen("Settings") }
         }

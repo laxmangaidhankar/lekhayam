@@ -67,4 +67,20 @@
     <string name="tamper_explainer">Edits the newest sale directly in the database, the way an attacker would. Then tap Verify chain.</string>
     <string name="simulate_edit">Simulate edit attack</string>
     <string name="restore">Restore</string>
+
+    <!-- Passport -->
+    <string name="passport_title">Credit passport</string>
+    <string name="passport_explainer">A signed summary of your sales for a lender. It holds totals only, never customer names, recordings or photos.</string>
+    <string name="last_n_days">Last %1$d days</string>
+    <string name="trust_score">Trust (consistency) score</string>
+    <string name="flags">Consistency flags</string>
+    <string name="m_avg_daily">Average daily sales</string>
+    <string name="m_active_days">Active days</string>
+    <string name="m_total">Total sales</string>
+    <string name="m_cash_upi">Cash / UPI</string>
+    <string name="m_udhaar_out">Udhaar outstanding</string>
+    <string name="passport_blocked">The ledger chain is broken, so a passport cannot be issued. Open Integrity.</string>
+    <string name="show_qr">Show passport QR</string>
+    <string name="qr_hint">Let the lender scan this code. It is valid for 30 days.</string>
+    <string name="copy_text">Copy as text</string>
 </resources>
