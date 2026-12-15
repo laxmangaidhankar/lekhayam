@@ -16,7 +16,7 @@ android/app/google-services.json
 
 # Large binaries fetched by tools/*.ps1
 android/app/libs/*.aar
-models/
+/models/
 
 # Web
 web/node_modules/
