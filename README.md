@@ -26,9 +26,9 @@ No typing · No extra hardware · No internet · Marathi & Hindi
 
 <br/>
 
-<img src="docs/images/hero.png" alt="DhanDrishti home screen" width="280"/>
+<img src="docs/images/home.png" alt="DhanDrishti home screen" width="280"/>
 &nbsp;&nbsp;&nbsp;
-<img src="docs/images/demo.gif" alt="Speaking a sale into DhanDrishti" width="280"/>
+<img src="docs/images/speaking.png" alt="Speaking a sale into DhanDrishti" width="280"/>
 
 <sub>Built for the <b>iQOO AI Hackathon</b>: FinTech & Commerce track</sub>
 
@@ -111,7 +111,7 @@ makes a receipt PDF on request. All money is a whole number of **paise** (`Long`
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/images/registration.png" width="230"/><br/><b>Registration</b><br/><sub>Shop details · photo · signature · PIN</sub></td>
+<td align="center" width="33%"><img src="docs/images/registartion.png" width="230"/><br/><b>Registration</b><br/><sub>Shop details · photo · signature · PIN</sub></td>
 <td align="center" width="33%"><img src="docs/images/login.png" width="230"/><br/><b>Login</b><br/><sub>Mobile + 4-box PIN, offline</sub></td>
 <td align="center" width="33%"><img src="docs/images/home.png" width="230"/><br/><b>Home</b><br/><sub>Greeting · week strip · today · Start capturing</sub></td>
 </tr>
@@ -122,7 +122,6 @@ makes a receipt PDF on request. All money is a whole number of **paise** (`Long`
 </tr>
 <tr>
 <td align="center"><img src="docs/images/receipt.png" width="230"/><br/><b>PDF receipt</b><br/><sub>Items · total · signature · share / print</sub></td>
-<td align="center"><img src="docs/images/records.png" width="230"/><br/><b>Records</b><br/><sub>Day-wise entries with cash totals</sub></td>
 <td align="center"><img src="docs/images/settings.png" width="230"/><br/><b>Settings</b><br/><sub>Profile · camera · language · lock</sub></td>
 </tr>
 </table>
