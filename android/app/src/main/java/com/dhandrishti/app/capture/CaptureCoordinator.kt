@@ -142,7 +142,7 @@ class CaptureCoordinator @Inject constructor(
             CommitAction.CONFIRM -> confirm(draft)
             CommitAction.UNMATCHED -> logUnmatched(signals, "low confidence ${draft.confidenceBp / 100}%")
             CommitAction.ASK_LLM -> {
-                val resolved = llm.resolve(signals, draft)
+                val resolved = llm.resolve(signals, draft, lastTranscript)
                 if (resolved != null && resolved.confidenceBp >= CommitPolicy.AUTO_BP) pending(resolved) else confirm(resolved ?: draft)
             }
         }

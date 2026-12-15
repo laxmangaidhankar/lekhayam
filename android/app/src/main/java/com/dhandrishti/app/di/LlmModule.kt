@@ -1,7 +1,7 @@
 package com.dhandrishti.app.di
 
 import com.dhandrishti.app.llm.LlmClient
-import com.dhandrishti.app.llm.NoopLlmClient
+import com.dhandrishti.app.llm.LiteRtLmClient
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -12,5 +12,5 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object LlmModule {
     @Provides @Singleton
-    fun llmClient(): LlmClient = NoopLlmClient()
+    fun llmClient(impl: LiteRtLmClient): LlmClient = impl // reports UNAVAILABLE without the model file
 }

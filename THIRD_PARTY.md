@@ -17,6 +17,7 @@ Versions match `android/gradle/libs.versions.toml` and `web/package.json`.
 | kotlinx.coroutines | 1.11.0 | Apache-2.0 | github.com/Kotlin/kotlinx.coroutines |
 | ZXing core | 3.5.4 | Apache-2.0 | github.com/zxing/zxing |
 | MediaPipe Tasks Vision (ObjectDetector) | 1.4.0 | Apache-2.0 | ai.google.dev/edge/mediapipe |
+| LiteRT-LM Android (`com.google.ai.edge.litertlm:litertlm-android`) | 0.20.1 | Apache-2.0 | github.com/google-ai-edge/LiteRT-LM |
 | JUnit | 4.13.2 | EPL-1.0 | junit.org |
 
 ## Web libraries
@@ -44,6 +45,7 @@ Versions match `android/gradle/libs.versions.toml` and `web/package.json`.
 | Silero VAD | `asr/silero_vad.onnx` | MIT | github.com/snakers4/silero-vad via sherpa-onnx `asr-models` release |
 | IndicConformer Marathi (AI4Bharat) | `asr/mr/*` | MIT (verify on model card) | huggingface.co/ai4bharat — sherpa export, see `ml/asr/README.md` |
 | Hindi ASR (optional) | `asr/hi/*` | check model card | see `ml/asr/README.md` |
+| Gemma E2B-class LLM (LiteRT-LM format) | `llm/gemma.litertlm` | Gemma Terms of Use (accept on the model page) | huggingface.co/litert-community |
 | INR banknote detector (our training, MediaPipe Model Maker) | `vision/inr_notes.tflite` + `labels.txt` | ours; training data licence to be recorded here | `ml/currency/` |
 
 ## Training tools (not shipped)

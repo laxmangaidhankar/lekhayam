@@ -144,4 +144,5 @@
     <string name="flag_cash_share_shift">Cash/UPI mix changed sharply</string>
     <string name="flag_off_hours">Sales outside usual hours</string>
     <string name="flag_low_history">Short history (band capped at MEDIUM)</string>
+    <string name="ai_explanation">Explanation written by the on-device AI (check the numbers above)</string>
 </resources>

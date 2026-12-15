@@ -1,5 +1,6 @@
 package com.dhandrishti.app.capture
 
+import kotlinx.coroutines.launch
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -29,6 +30,7 @@ class CaptureService : LifecycleService() {
     @Inject lateinit var audio: AudioPipeline
     @Inject lateinit var camera: CameraHost
     @Inject lateinit var notes: com.dhandrishti.app.vision.NoteHook
+    @Inject lateinit var llm: com.dhandrishti.app.llm.LlmClient
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -39,6 +41,8 @@ class CaptureService : LifecycleService() {
         ServiceCompat.startForeground(this, NOTIF_ID, notification(), types)
         audio.start(lifecycleScope)
         if (useCamera) { notes.attach(); camera.start(this) }
+        // Keep the LLM warm while capture runs (spec §9.1), so a resolver call does not pay the load time.
+        lifecycleScope.launch { runCatching { llm.warmUp() } }
         running.value = true
         return START_NOT_STICKY
     }

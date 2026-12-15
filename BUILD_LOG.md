@@ -150,3 +150,24 @@
 - UI: a shared `TrustCard` (score, band, flags grouped with plain-language titles, capped penalties). It is used on **Integrity** (last 30 days, refreshed by "Verify chain") and on **Passport**. The passport integrity block (flag counts) and the dashboard explanations already covered all codes.
 - Tests: `PlausibilityTest` (16 cases, at least one per rule plus clean-history and low-history checks). `:core:test` ✅ (83), `:app:testDebugUnitTest` ✅, `:app:assembleDebug` ✅.
 - **Needs team (real data):** DUPLICATE_SCENE uses the counter-ROI scene hash taken when motion stops. On a stall with an empty counter, many sales may look alike. Check the false-positive rate with a day of real captures before relying on it.
+
+## Phase 10 — on-device LLM
+- core `llm/ResolverProtocol.kt`:
+  - Builds the resolver's user message: parsed amounts and intents only, with no names, serials or UPI refs. The transcript is added only when "use speech text for AI" is on.
+  - Parses the answer strictly (`ignoreUnknownKeys=false`; JSON is extracted from prose or code fences).
+  - Validates the answer: type NONE, unknown enums, an inconsistent type/mode, an **amount not supported by the signals**, udhaar without a customer, and MIXED without UPI are all rejected.
+  - Caps LLM confidence at 9000 bp and sets `evidence.llmUsed`. This is an existing signed field, so the format is unchanged.
+
+  `ResolverProtocolTest` (8) ✅.
+- app:
+  - `LiteRtLmClient` (LiteRT-LM 0.20.1; API checked with javap): lazy load, NPU → GPU → CPU, greedy sampling, 4 s timeout (a late answer is dropped), warm-up when the capture service starts, unload on memory trim. It reports UNAVAILABLE without `models/llm/gemma.litertlm`, so the app still runs without the model.
+  - `LlmResolver`: strict JSON with one retry ("Return valid JSON only."); otherwise the confirm card is shown.
+  - `Explainer`: passport explanation (≤80 words) and daily summary (≤40 words) in the vendor's language. The passport screen shows it labelled "written by the on-device AI".
+  - Prompts are in `assets/prompts/` (resolver_system, passport_explainer, daily_summary).
+- Build note: a KDoc containing a `/*` glob opens a nested Kotlin comment. KSP then reported the class as "could not be resolved".
+- Tests: `:core:test` ✅, `:app:testDebugUnitTest` ✅, `:app:assembleDebug` ✅.
+- **Needs team:**
+  - Download a Gemma `.litertlm` (accept the Gemma terms), then run `tools\push_models.ps1`.
+  - On the device, check which backend loads (NPU/GPU/CPU) and the latency.
+  - Check the quality of the Marathi and Hindi explanations.
+  - Daily summary at DAY_CLOSE is wired in Phase 14 with the day-close flow.

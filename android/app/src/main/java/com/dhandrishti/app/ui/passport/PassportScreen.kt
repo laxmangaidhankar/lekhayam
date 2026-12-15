@@ -75,6 +75,8 @@ data class PassportUi(
 class PassportViewModel @Inject constructor(
     private val trustService: TrustService,
     private val passports: PassportService,
+    private val explainer: com.dhandrishti.app.llm.Explainer,
+    private val settings: com.dhandrishti.app.data.SettingsRepository,
 ) : ViewModel() {
     private val _ui = MutableStateFlow(PassportUi())
     val ui = _ui.asStateFlow()
@@ -89,7 +91,12 @@ class PassportViewModel @Inject constructor(
         _ui.update { it.copy(busy = true, error = null) }
         val (from, to) = range()
         val ev = trustService.evaluate(from, to)
-        _ui.update { it.copy(busy = false, metrics = Aggregates.compute(ev.view, from, to).metrics, trust = ev.trust, chainValid = ev.chain.valid) }
+        val metrics = Aggregates.compute(ev.view, from, to).metrics
+        _ui.update { it.copy(busy = false, metrics = metrics, trust = ev.trust, chainValid = ev.chain.valid, explanation = null) }
+        if (explainer.available) {
+            val text = runCatching { explainer.passport(metrics, ev.trust, settings.current().lang) }.getOrNull()
+            _ui.update { it.copy(explanation = text) }
+        }
     }
 
     fun issue() = viewModelScope.launch {
@@ -127,7 +134,10 @@ fun PassportScreen(vm: PassportViewModel = hiltViewModel()) {
                 KeyValue(stringResource(R.string.m_udhaar_out), Money.format(m.udhaarOutstandingPaise))
             }
         }
-        ui.explanation?.let { SectionCard { Text(it) } }
+        ui.explanation?.let { SectionCard {
+            Text(stringResource(R.string.ai_explanation), style = MaterialTheme.typography.labelMedium)
+            Text(it)
+        } }
         if (!ui.chainValid) Text(stringResource(R.string.passport_blocked), color = Alarm, style = MaterialTheme.typography.titleMedium)
         ui.error?.let { Text(it, color = Alarm) }
         BigButton(stringResource(R.string.show_qr), enabled = !ui.busy && ui.chainValid) { vm.issue() }
