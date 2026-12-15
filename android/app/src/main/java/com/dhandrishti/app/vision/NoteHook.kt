@@ -49,10 +49,14 @@ class NoteHook @Inject constructor(
         private set
     private var serialBusy = false
 
+    /** Confirmed note tracks on the last analysed frame, for the live overlay. */
+    data class LiveNote(val denom: Int, val box: com.dhandrishti.core.vision.Box)
+    val liveNotes = kotlinx.coroutines.flow.MutableStateFlow<List<LiveNote>>(emptyList())
+
     init { scope.launch { settingsRepo.settings.collect { settings = it } } }
 
     fun attach() { if (this !in camera.hooks) camera.hooks += this }
-    fun detach() { camera.hooks -= this; tracker.reset() }
+    fun detach() { camera.hooks -= this; tracker.reset(); liveNotes.value = emptyList() }
 
     override fun onFrame(frame: Bitmap, tsMs: Long, active: Boolean) {
         if (!active) return
@@ -62,6 +66,7 @@ class NoteHook @Inject constructor(
         val dets = perf.time("notes") { detector.detect(Frames.crop(frame, roi)) }
             .map { it.copy(box = it.box.inside(roi.left, roi.top, roi.right, roi.bottom)) }
         val u = tracker.update(tsMs, dets)
+        liveNotes.value = tracker.active.filter { it.confirmed && it.lastTs == tsMs }.map { LiveNote(it.denom, it.box) }
         u.seen.forEach(bus::emit)
         u.closeUps.firstOrNull()?.let { c -> if (!serialBusy) readSerial(c, frame, tsMs) }
     }

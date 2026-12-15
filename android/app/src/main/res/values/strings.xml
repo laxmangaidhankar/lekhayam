@@ -145,4 +145,26 @@
     <string name="flag_off_hours">Sales outside usual hours</string>
     <string name="flag_low_history">Short history (band capped at MEDIUM)</string>
     <string name="ai_explanation">Explanation written by the on-device AI (check the numbers above)</string>
+    <!-- Input status panel -->
+    <string name="status_title">What the app can sense right now</string>
+    <string name="status_camera">Camera</string>
+    <string name="status_camera_on">on · %1$d fps · motion %2$s · scale %3$s</string>
+    <string name="status_no_weight">not read</string>
+    <string name="status_mic">Microphone / speech</string>
+    <string name="status_listening">listening</string>
+    <string name="status_no_speech_model">speech model missing</string>
+    <string name="status_error">error</string>
+    <string name="status_off">off (tap Start)</string>
+    <string name="status_upi">UPI notifications</string>
+    <string name="status_upi_on">access on</string>
+    <string name="status_upi_off">access OFF · tap to allow</string>
+    <string name="status_notes">Banknote detector</string>
+    <string name="status_ready">ready</string>
+    <string name="status_no_model">model missing</string>
+    <string name="status_ai">On-device AI</string>
+    <!-- Live camera -->
+    <string name="live_camera_off">Camera is off. Tap Start to begin capturing.</string>
+    <string name="live_scale_reads">Scale: %1$s</string>
+    <string name="live_active">Analysing · %1$d fps</string>
+    <string name="live_idle">Waiting for movement · %1$d fps</string>
 </resources>

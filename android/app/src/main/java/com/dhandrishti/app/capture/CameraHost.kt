@@ -7,6 +7,7 @@ import android.util.Size
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
+import androidx.camera.core.Preview
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
@@ -81,6 +82,14 @@ class CameraHost @Inject constructor(
     /** Switch to ACTIVE now (demo panel: a simulated note should be analysed at the full rate). */
     fun wake() { lastMotionTs = System.currentTimeMillis(); _state.value = _state.value.copy(active = true) }
 
+    /** On-screen preview for the Live screen. It shows what the analyser sees; nothing is recorded or stored. */
+    private val preview = Preview.Builder().setResolutionSelector(
+        ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY).build(),
+    ).build()
+
+    /** Attach (or detach with null) the Live screen's PreviewView. Main thread. */
+    fun setPreviewSurface(provider: Preview.SurfaceProvider?) { preview.surfaceProvider = provider }
+
     fun start(owner: LifecycleOwner) {
         val future = ProcessCameraProvider.getInstance(context)
         future.addListener({
@@ -104,7 +113,7 @@ class CameraHost @Inject constructor(
             imageCapture = capture
             runCatching {
                 p.unbindAll()
-                p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, analysis, capture)
+                p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis, capture)
                 _state.value = _state.value.copy(running = true)
             }.onFailure { Log.e(TAG, "bind failed", it) }
         }, ContextCompat.getMainExecutor(context))

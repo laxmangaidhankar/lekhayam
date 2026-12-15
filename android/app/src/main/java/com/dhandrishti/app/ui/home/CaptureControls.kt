@@ -81,6 +81,8 @@ fun CaptureControls(vm: CaptureViewModel = hiltViewModel()) {
             }
         }
     }
+    LiveCameraCard()
+    StatusPanel()
     if (running && audioState == AudioState.NO_MODEL) Text(stringResource(R.string.asr_model_missing), color = Alarm, style = MaterialTheme.typography.bodySmall)
     heard?.let { Text(stringResource(R.string.heard, it.text), style = MaterialTheme.typography.bodyMedium) }
     if (demoTools) {
