@@ -83,4 +83,16 @@
     <string name="show_qr">Show passport QR</string>
     <string name="qr_hint">Let the lender scan this code. It is valid for 30 days.</string>
     <string name="copy_text">Copy as text</string>
+
+    <!-- Live -->
+    <string name="undo">Undo</string>
+    <string name="ok">OK</string>
+    <string name="yes">Yes</string>
+    <string name="no_edit">No, edit</string>
+    <string name="upi_access_title">Allow UPI notification reading</string>
+    <string name="upi_access_reason">To record UPI payments automatically, allow DhanDrishti to read notifications. Only "money received" messages from UPI apps are used; nothing leaves the phone.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="demo_tools">Demo tools</string>
+    <string name="simulate_upi">Simulate UPI %1$s</string>
+    <string name="demo_mode_on">DEMO MODE — simulated signals</string>
 </resources>

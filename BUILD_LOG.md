@@ -42,3 +42,20 @@
 - **Needs team (spec §21.5):** create the Firebase project (Spark, Firestore in asia-south1), `npm i -g firebase-tools`,
   `firebase login`, copy `.firebaserc.example` → `.firebaserc` with the project id, then
   `cd web; npm run build; cd ..; firebase deploy --only hosting,firestore`. After that, scan the phone QR from the hosted URL.
+
+## Phase 4 — UPI
+- core: `Signal` types (spec §7.9, `@Serializable` for demo scenarios, plus two non-signed extensions: `SpeechAmount.itemCode/customerName`
+  and `SpeechItem`, which feed the `est` price-list rule), the complete `FusionEngine` state machine + spec §8.2 rules,
+  `CommitPolicy`, `UpiParser` (generic + PhonePe/GPay/Paytm/BHIM wording, Marathi/Hindi keywords, ignores sent/paid/debited),
+  `UpiDeduper` (same amount + package within 60 s), `Phrases` (mr/hi/en readback + "बरोबर?" prompts).
+- **Rule-order decision (spec §8.2):** the UDHAAR and REPAID intent rules run *before* the UPI rows, because the REPAID row says
+  "mode CASH unless UPI present", which is unreachable if UPI_ONLY runs first. A spoken amount that differs from the UPI
+  credit lowers UPI_ONLY from 0.95 to 0.75. A UPI payer name is attached as a customer only for udhaar repayments.
+- app: `SignalBus`, `CaptureCoordinator` (process-wide; one coroutine drives the engine with 250 ms ticks; pending commit with
+  5 s undo + TTS readback, confirm card with voice YES/NO for 6 s, NO → manual edit sheet, unmatched log), `TtsSpeaker`
+  (mr-IN → hi-IN → en-IN), `UpiNotificationListener` + `UpiIngest` (UPI ref HMAC-hashed with the device salt immediately),
+  `UpiSimulator` (posts a real notification; if access is not granted it feeds the same text into the parser), Home live cards,
+  notification-access prompt. `LlmClient`/`NoopLlmClient` and `PerfTracker` added as minimal versions (completed in phases 10/11).
+- Tests: core UPI parser (10 cases) + dedupe + fusion UPI path ✅; assembleDebug ✅.
+- Needs team: on a real phone, receive a small UPI payment in PhonePe/GPay/Paytm and check that the entry appears; adjust the package list
+  (Settings) or the regexes if a wording differs (spec §21.4).
