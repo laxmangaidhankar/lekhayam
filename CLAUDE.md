@@ -62,3 +62,6 @@ Model files go to `/sdcard/Android/data/com.dhandrishti.app/files/models/` via `
 
 ## When unsure
 Ask the user when a choice affects the signed formats, the demo script or the competition rules. Otherwise pick the simplest option consistent with the spec, note it in `BUILD_LOG.md`, and continue.
+
+## Scope change (2026-12-15)
+The team cut the scope to **simple record keeping**: PIN login + registration (photo, signature), live camera/voice capture of cash and udhaar, and PDF receipts from spoken item lists. The passport, integrity/signing, trust score, UPI and the web/Firebase parts were deleted. Rules above that refer to them (signed formats, test vectors, passport, Firebase) no longer apply; the money, offline and honest-wording rules still do.

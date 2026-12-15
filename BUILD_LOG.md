@@ -171,3 +171,17 @@
   - On the device, check which backend loads (NPU/GPU/CPU) and the latency.
   - Check the quality of the Marathi and Hindi explanations.
   - Daily summary at DAY_CLOSE is wired in Phase 14 with the day-close flow.
+
+## Scope change (2026-12-15): simple record keeping
+Requested by the team: the app is now a record-keeping tool only. Nothing about banks or loans.
+- **Removed:** credit passport + QR, integrity screen, tamper simulator, hash chain + Keystore signing, trust/plausibility scoring, confidence display, serial-number replay, UPI notification capture, the web dashboard and the Firebase config (`web/`, `shared/`, `firebase.json`, `firestore.*`).
+- **Added:**
+  - First-run registration: shop name, owner, mobile, address, business type, owner photo (camera or gallery), finger signature, 4-digit PIN (PBKDF2, offline).
+  - A mobile + PIN login on every start.
+  - Home: shop header, a "Set up the camera" card until calibration is saved, live camera with Start/Stop, today's cash/udhaar totals, recent entries with a receipt button, and a + button for a manual entry.
+  - Spoken item lists: "टोमॅटो चाळीस, कांदा साठ" becomes item lines and total = sum (`core/speech/Items.kt`, 8 tests). The lines are editable before saving.
+  - PDF receipts: 80 mm, with shop details, items, qty, amounts, total, payment (cash/udhaar) and signature. They can be shared through any app or printed with Android Print.
+  - Records tab: by day, with receipt and cancel. Udhaar tab: balance per customer. Settings: profile, camera setup, language, lock.
+- **Database:** Room v2 with destructive migration. Old test data is wiped on upgrade.
+- **Tests:** `:core:test :app:testDebugUnitTest :app:assembleDebug` all pass.
+- **Needs the team:** a real-device check of registration, the live camera and the receipt share/print. Real voice still needs the speech model (`tools/push_models.ps1`). Until then, use the debug "type what was said" box.

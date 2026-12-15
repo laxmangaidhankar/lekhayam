@@ -5,18 +5,15 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [
-        LedgerEntity::class, LocalNoteEntity::class, CustomerEntity::class, SerialSeenEntity::class,
-        FlagEntity::class, PriceEntity::class, UnmatchedEntity::class,
+        LedgerEntity::class, LocalNoteEntity::class, CustomerEntity::class, PriceEntity::class, UnmatchedEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun ledgerDao(): LedgerDao
     abstract fun localNoteDao(): LocalNoteDao
     abstract fun customerDao(): CustomerDao
-    abstract fun serialSeenDao(): SerialSeenDao
-    abstract fun flagDao(): FlagDao
     abstract fun priceDao(): PriceDao
     abstract fun unmatchedDao(): UnmatchedDao
 

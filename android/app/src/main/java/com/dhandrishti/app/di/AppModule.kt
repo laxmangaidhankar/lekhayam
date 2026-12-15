@@ -15,13 +15,13 @@ import javax.inject.Singleton
 object AppModule {
     @Provides @Singleton
     fun db(@ApplicationContext ctx: Context): AppDatabase =
-        Room.databaseBuilder(ctx, AppDatabase::class.java, AppDatabase.NAME).build()
+        Room.databaseBuilder(ctx, AppDatabase::class.java, AppDatabase.NAME)
+            // v1 → v2 removed the hash-chain columns; test data from v1 is not kept.
+            .fallbackToDestructiveMigration(dropAllTables = true).build()
 
     @Provides fun ledgerDao(db: AppDatabase) = db.ledgerDao()
     @Provides fun localNoteDao(db: AppDatabase) = db.localNoteDao()
     @Provides fun customerDao(db: AppDatabase) = db.customerDao()
-    @Provides fun serialSeenDao(db: AppDatabase) = db.serialSeenDao()
-    @Provides fun flagDao(db: AppDatabase) = db.flagDao()
     @Provides fun priceDao(db: AppDatabase) = db.priceDao()
     @Provides fun unmatchedDao(db: AppDatabase) = db.unmatchedDao()
 }

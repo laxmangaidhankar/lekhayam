@@ -1,11 +1,6 @@
 package com.dhandrishti.app.ui.home
 
-import android.Manifest
-import android.content.Intent
-import android.os.Build
-import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,11 +10,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,115 +27,104 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dhandrishti.app.R
-import com.dhandrishti.app.ui.components.BigOutlinedButton
-import com.dhandrishti.app.ui.components.Pill
+import com.dhandrishti.app.receipt.ReceiptDialog
+import com.dhandrishti.app.ui.components.BigButton
 import com.dhandrishti.app.ui.components.SectionCard
-import com.dhandrishti.app.ui.components.SourceIcon
-import com.dhandrishti.app.ui.modeLabel
-import com.dhandrishti.app.ui.theme.Saffron
 import com.dhandrishti.app.ui.typeLabel
+import com.dhandrishti.core.fusion.SaleDraft
 import com.dhandrishti.core.ledger.DayTotals
 import com.dhandrishti.core.ledger.EffectiveSale
 import com.dhandrishti.core.model.EntryType
+import com.dhandrishti.core.model.PaymentMode
 import com.dhandrishti.core.util.Money
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 @Composable
-fun HomeScreen(vm: HomeViewModel = hiltViewModel(), captureControls: @Composable () -> Unit = {}) {
+fun HomeScreen(onSetupCamera: () -> Unit, vm: HomeViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val live by vm.live.collectAsStateWithLifecycle()
-    val demoTools by vm.demoTools.collectAsStateWithLifecycle()
-    val demoMode by vm.demoMode.collectAsStateWithLifecycle()
-    val listenerOn by vm.listenerEnabled.collectAsStateWithLifecycle()
-    var showManual by remember { mutableStateOf(false) }
+    val profile by vm.profile.collectAsStateWithLifecycle()
+    val cameraReady by vm.cameraReady.collectAsStateWithLifecycle()
     val unmatched by vm.unmatched.collectAsStateWithLifecycle()
+    val receipt by vm.receipt.collectAsStateWithLifecycle()
+    var showEntry by remember { mutableStateOf(false) }
     var converting by remember { mutableStateOf<UnmatchedUi?>(null) }
-    val ctx = LocalContext.current
-    val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-    LifecycleResumeEffect(Unit) { vm.refreshPermissions(); onPauseOrDispose {} }
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            if (demoMode) Pill(stringResource(R.string.demo_mode_on), Saffron)
-            captureControls()
-            live.pending?.let { PendingCard(it, vm::undo, vm::commitNow) }
-            live.confirm?.let { ConfirmCard(it, vm::accept, vm::reject) }
-            CheckTheseCard(unmatched, onConvert = { converting = it }, onDismiss = { vm.dismissUnmatched(it.id) })
-            TodayCard(ui.today)
-            if (!listenerOn) NotificationAccessCard { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-            if (demoTools) SectionCard {
-                Text(stringResource(R.string.demo_tools), style = MaterialTheme.typography.titleMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BigOutlinedButton(stringResource(R.string.simulate_upi, "₹80"), Modifier.weight(1f)) {
-                        if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        vm.simulateUpi(8000)
-                    }
-                    BigOutlinedButton(stringResource(R.string.simulate_upi, "₹120"), Modifier.weight(1f)) { vm.simulateUpi(12000) }
-                }
-                if (demoMode) {
-                    Pill(stringResource(R.string.demo_note_detector), Saffron)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        BigOutlinedButton(stringResource(R.string.demo_show_note, 100), Modifier.weight(1f)) { vm.simulateNote(100, false) }
-                        BigOutlinedButton(stringResource(R.string.demo_show_closeup, 500), Modifier.weight(1f)) { vm.simulateNote(500, true) }
-                    }
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                vm.photo?.let { Image(it.asImageBitmap(), null, Modifier.size(56.dp).clip(CircleShape), contentScale = ContentScale.Crop) }
+                Column {
+                    Text(profile.storeName, style = MaterialTheme.typography.titleLarge)
+                    Text(profile.ownerName, style = MaterialTheme.typography.bodyMedium)
                 }
             }
+            if (!cameraReady) SectionCard {
+                Text(stringResource(R.string.setup_camera_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.setup_camera_help), style = MaterialTheme.typography.bodySmall)
+                BigButton(stringResource(R.string.calib_title), onClick = onSetupCamera)
+            }
+            CaptureControls(vm.testTools)
+            live.pending?.let { PendingCard(it, vm::undo, vm::commitNow, vm::editPending) }
+            live.confirm?.let { ConfirmCard(it, vm::accept, vm::reject) }
+            live.lastMessage?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            CheckTheseCard(unmatched, onConvert = { converting = it }, onDismiss = { vm.dismissUnmatched(it.id) })
+            TodayCard(ui.today)
             Text(stringResource(R.string.recent_entries), style = MaterialTheme.typography.titleMedium)
             if (ui.recent.isEmpty()) Text(stringResource(R.string.no_entries_yet), style = MaterialTheme.typography.bodyLarge)
-            ui.recent.forEach { EntryRow(it) }
+            ui.recent.forEach { EntryRow(it, onReceipt = { vm.makeReceipt(it) }) }
             Box(Modifier.size(80.dp))
         }
-        FloatingActionButton(onClick = { showManual = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp).size(72.dp)) {
+        FloatingActionButton(onClick = { showEntry = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp).size(72.dp)) {
             Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.manual_title), Modifier.size(40.dp))
         }
     }
+    if (showEntry) EntrySheet(onDismiss = { showEntry = false }) { vm.add(it); showEntry = false }
+    live.editDraft?.let { d -> EntrySheet(initial = d, onDismiss = vm::clearEdit) { vm.add(it); vm.clearEdit() } }
     converting?.let { u ->
-        ManualEntrySheet(initialPaise = u.hintPaise, onDismiss = { converting = null }) { kind, paise, customer ->
-            vm.convertUnmatched(u.id, kind, paise, customer); converting = null
-        }
+        val initial = u.hintPaise?.let { SaleDraft.manual(EntryType.SALE, PaymentMode.CASH, it) }
+        EntrySheet(initial = initial, onDismiss = { converting = null }) { vm.add(it, u.id); converting = null }
     }
-    if (showManual) ManualEntrySheet(onDismiss = { showManual = false }) { kind, paise, customer ->
-        vm.addManual(kind, paise, customer); showManual = false
-    }
-    live.editDraft?.let { d ->
-        ManualEntrySheet(initialPaise = d.amountPaise, onDismiss = vm::clearEdit) { kind, paise, customer ->
-            vm.addManual(kind, paise, customer); vm.clearEdit()
-        }
-    }
+    receipt?.let { ReceiptDialog(it.sale, it.file, vm::closeReceipt) }
 }
 
 @Composable
-fun TodayCard(t: DayTotals) {
+private fun TodayCard(t: DayTotals) {
     SectionCard {
-        Text(stringResource(R.string.today_sales), style = MaterialTheme.typography.titleMedium)
-        Text(Money.format(t.salesPaise), style = MaterialTheme.typography.displayLarge)
+        Text(stringResource(R.string.today), style = MaterialTheme.typography.titleMedium)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Column { Text(stringResource(R.string.mode_cash)); Text(Money.format(t.cashPaise), style = MaterialTheme.typography.titleLarge) }
-            Column { Text(stringResource(R.string.mode_upi)); Text(Money.format(t.upiPaise), style = MaterialTheme.typography.titleLarge) }
-            Column { Text(stringResource(R.string.mode_udhaar)); Text(Money.format(t.udhaarGivenPaise), style = MaterialTheme.typography.titleLarge) }
+            Column { Text(stringResource(R.string.kind_cash_sale)); Text(Money.format(t.cashPaise), style = MaterialTheme.typography.headlineSmall) }
+            Column { Text(stringResource(R.string.type_udhaar_given)); Text(Money.format(t.udhaarGivenPaise), style = MaterialTheme.typography.headlineSmall) }
+            Column { Text(stringResource(R.string.type_udhaar_repaid)); Text(Money.format(t.udhaarRepaidPaise), style = MaterialTheme.typography.headlineSmall) }
         }
+        Text(stringResource(R.string.sales_count, t.salesCount), style = MaterialTheme.typography.bodySmall)
     }
 }
 
+private val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
+
 @Composable
-fun EntryRow(s: EffectiveSale) {
+fun EntryRow(s: EffectiveSale, onReceipt: () -> Unit, extra: @Composable () -> Unit = {}) {
     SectionCard {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SourceIcon(s.source)
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
+                Text("#${s.seq}  " + timeFmt.format(Instant.ofEpochMilli(s.tsMs).atZone(ZoneId.systemDefault())) + "  " + typeLabel(s.type),
+                    style = MaterialTheme.typography.bodySmall)
                 Text(Money.format(s.amountPaise), style = MaterialTheme.typography.titleLarge)
-                Text(
-                    (if (s.type == EntryType.SALE) modeLabel(s.mode) else typeLabel(s.type)) + " · #${s.seq}",
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                if (s.items.isNotEmpty()) Text(s.items.joinToString(", ") { it.name ?: it.itemCode }, style = MaterialTheme.typography.bodySmall)
             }
-            Text("${s.confidenceBp / 100}%", style = MaterialTheme.typography.bodySmall)
+            IconButton(onReceipt) { Icon(Icons.Filled.Receipt, stringResource(R.string.receipt)) }
         }
+        extra()
     }
 }

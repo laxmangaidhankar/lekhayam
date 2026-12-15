@@ -43,6 +43,8 @@ data class Settings(
     val attestationSynced: Boolean = false,
     val sevenSegReader: Boolean = false,
     val upiPackagesCsv: String = "",
+    /** Set after the vendor saved the camera boxes in "Set up the camera". */
+    val cameraReady: Boolean = false,
 )
 
 @Singleton
@@ -63,6 +65,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val attestationSynced = booleanPreferencesKey("attestation_synced")
         val sevenSeg = booleanPreferencesKey("seven_seg")
         val upiPackages = stringPreferencesKey("upi_packages")
+        val cameraReady = booleanPreferencesKey("camera_ready")
         val deviceSalt = stringPreferencesKey("device_salt")
         val attChallenge = stringPreferencesKey("attestation_challenge")
         val bootId = stringPreferencesKey("boot_id")
@@ -89,6 +92,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         attestationSynced = this[K.attestationSynced] ?: false,
         sevenSegReader = this[K.sevenSeg] ?: false,
         upiPackagesCsv = this[K.upiPackages] ?: "",
+        cameraReady = this[K.cameraReady] ?: false,
     )
 
     private fun String.toRect(): NormRect? = split(',').mapNotNull { it.toFloatOrNull() }
@@ -114,6 +118,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
             p[K.attestationSynced] = s.attestationSynced
             p[K.sevenSeg] = s.sevenSegReader
             p[K.upiPackages] = s.upiPackagesCsv
+            p[K.cameraReady] = s.cameraReady
         }
     }
 

@@ -13,7 +13,16 @@ sealed interface LedgerPayload {
 }
 
 @Serializable
-data class ItemLine(val itemCode: String, val grams: Long? = null, val units: Int? = null, val ratePaisePerKg: Long? = null)
+data class ItemLine(
+    val itemCode: String,
+    val grams: Long? = null,
+    val units: Int? = null,
+    val ratePaisePerKg: Long? = null,
+    /** Receipt fields: display name, spoken quantity text, line amount. */
+    val name: String? = null,
+    val qty: String? = null,
+    val amountPaise: Long? = null,
+)
 
 @Serializable
 data class NoteEvidence(val denom: Int, val serialHash: String? = null)

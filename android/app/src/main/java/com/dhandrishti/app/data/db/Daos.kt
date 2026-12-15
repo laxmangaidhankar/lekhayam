@@ -7,11 +7,7 @@ import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Append-only ledger access. There is deliberately NO update or delete here:
- * corrections are new CORRECTION entries (spec §5.3). Only the debug tamper
- * simulator touches rows, via raw SQL in TamperSimulator.
- */
+/** Append-only record book: no update or delete; corrections are new CORRECTION entries. */
 @Dao
 interface LedgerDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
@@ -49,21 +45,6 @@ interface CustomerDao {
     @Query("SELECT * FROM customers ORDER BY displayName") suspend fun all(): List<CustomerEntity>
     @Query("SELECT * FROM customers ORDER BY displayName") fun observeAll(): Flow<List<CustomerEntity>>
     @Query("SELECT * FROM customers WHERE id = :id") suspend fun get(id: String): CustomerEntity?
-}
-
-@Dao
-interface SerialSeenDao {
-    @Query("SELECT * FROM serial_seen WHERE serialHash = :h") suspend fun get(h: String): SerialSeenEntity?
-    @Upsert suspend fun upsert(e: SerialSeenEntity)
-    @Query("SELECT * FROM serial_seen") suspend fun all(): List<SerialSeenEntity>
-}
-
-@Dao
-interface FlagDao {
-    @Insert suspend fun insert(f: FlagEntity)
-    @Query("DELETE FROM flags") suspend fun clear()
-    @Query("SELECT * FROM flags ORDER BY tsMs DESC") fun observeAll(): Flow<List<FlagEntity>>
-    @Query("SELECT * FROM flags ORDER BY tsMs DESC") suspend fun all(): List<FlagEntity>
 }
 
 @Dao

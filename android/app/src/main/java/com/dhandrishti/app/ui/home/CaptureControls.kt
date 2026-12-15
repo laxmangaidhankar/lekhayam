@@ -3,9 +3,11 @@ package com.dhandrishti.app.ui.home
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +28,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import com.dhandrishti.app.BuildConfig
 import com.dhandrishti.app.R
 import com.dhandrishti.app.audio.AudioPipeline
 import com.dhandrishti.app.audio.AudioState
@@ -36,11 +37,9 @@ import com.dhandrishti.app.ui.components.BigButton
 import com.dhandrishti.app.ui.components.Pill
 import com.dhandrishti.app.ui.components.SectionCard
 import com.dhandrishti.app.ui.theme.Alarm
+import com.dhandrishti.app.ui.theme.Amber
 import com.dhandrishti.app.ui.theme.Leaf
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -52,46 +51,48 @@ class CaptureViewModel @Inject constructor(
     val running = CaptureService.isRunning
     val audioState = audio.state
     val lastHeard = audio.lastHeard
-    val demoTools = settings.settings.map { BuildConfig.DEBUG || it.demoMode }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BuildConfig.DEBUG)
 
-    /** Typed text goes through the real parser (debug/demo tool, labelled in the UI). */
+    /** Test tool (debug builds): typed text goes through the same parser as speech. */
     fun typed(text: String) = viewModelScope.launch { audio.emitParsed(text, settings.current().asrLang, System.currentTimeMillis()) }
 }
 
 private fun granted(ctx: Context, p: String) = ContextCompat.checkSelfPermission(ctx, p) == PackageManager.PERMISSION_GRANTED
 
+/** Live camera + Start/Stop + what the microphone heard. */
 @Composable
-fun CaptureControls(vm: CaptureViewModel = hiltViewModel()) {
+fun CaptureControls(testTools: Boolean, vm: CaptureViewModel = hiltViewModel()) {
     val ctx = LocalContext.current
     val running by vm.running.collectAsStateWithLifecycle()
     val audioState by vm.audioState.collectAsStateWithLifecycle()
     val heard by vm.lastHeard.collectAsStateWithLifecycle()
-    val demoTools by vm.demoTools.collectAsStateWithLifecycle()
     val perms = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
         if (res[Manifest.permission.RECORD_AUDIO] == true) CaptureService.start(ctx, camera = res[Manifest.permission.CAMERA] == true)
     }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Pill(stringResource(if (running) R.string.listening else R.string.paused), if (running) Leaf else Alarm)
-        BigButton(stringResource(if (running) R.string.stop_capture else R.string.start_capture), Modifier.weight(1f)) {
-            if (running) CaptureService.stop(ctx)
-            else {
-                val need = listOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA, Manifest.permission.POST_NOTIFICATIONS)
-                if (need.all { granted(ctx, it) }) CaptureService.start(ctx, camera = true) else perms.launch(need.toTypedArray())
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LiveCameraCard()
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Pill(stringResource(if (running) R.string.listening else R.string.paused), if (running) Leaf else Alarm)
+            BigButton(stringResource(if (running) R.string.stop_capture else R.string.start_capture), Modifier.weight(1f)) {
+                if (running) CaptureService.stop(ctx)
+                else {
+                    val need = buildList {
+                        add(Manifest.permission.RECORD_AUDIO); add(Manifest.permission.CAMERA)
+                        if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    if (need.all { granted(ctx, it) }) CaptureService.start(ctx, camera = true) else perms.launch(need.toTypedArray())
+                }
             }
         }
-    }
-    LiveCameraCard()
-    StatusPanel()
-    if (running && audioState == AudioState.NO_MODEL) Text(stringResource(R.string.asr_model_missing), color = Alarm, style = MaterialTheme.typography.bodySmall)
-    heard?.let { Text(stringResource(R.string.heard, it.text), style = MaterialTheme.typography.bodyMedium) }
-    if (demoTools) {
-        var text by remember { mutableStateOf("") }
-        SectionCard {
-            Text(stringResource(R.string.type_utterance), style = MaterialTheme.typography.bodySmall)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(text, { text = it }, Modifier.weight(1f), singleLine = true)
-                BigButton(stringResource(R.string.send), Modifier.weight(0.4f), enabled = text.isNotBlank()) { vm.typed(text); text = "" }
+        if (running && audioState == AudioState.NO_MODEL) Text(stringResource(R.string.asr_model_missing), color = Amber, style = MaterialTheme.typography.bodySmall)
+        heard?.let { Text(stringResource(R.string.heard, it.text), style = MaterialTheme.typography.bodyMedium) }
+        if (testTools) {
+            var text by remember { mutableStateOf("") }
+            SectionCard {
+                Text(stringResource(R.string.type_utterance), style = MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(text, { text = it }, Modifier.weight(1f), singleLine = true)
+                    BigButton(stringResource(R.string.send), Modifier.weight(0.4f), enabled = text.isNotBlank()) { vm.typed(text); text = "" }
+                }
             }
         }
     }

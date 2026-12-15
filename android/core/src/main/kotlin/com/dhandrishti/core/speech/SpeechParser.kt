@@ -18,6 +18,8 @@ data class ParsedUtterance(
     val itemCode: String?,
     val confBp: Int,
     val allAmounts: List<Long>,
+    /** Receipt lines when items were named ("टोमॅटो चाळीस, कांदा साठ"); then [amountPaise] is their total. */
+    val lines: List<SpokenLine> = emptyList(),
 )
 
 /** Intent keywords (spec §7.7). Multi-word phrases are matched on token boundaries and consumed. */
@@ -49,7 +51,10 @@ object SpeechParser {
 
     private class Tok(val orig: String, val norm: String) { var consumed = false }
 
-    fun parse(text: String, lang: Lang, items: Map<String, String> = emptyMap()): ParsedUtterance {
+    /** Original and normalised tokens, for [ItemParser]. */
+    fun tokens(text: String): List<Pair<String, String>> = tokenize(text).map { it.orig to it.norm }
+
+    fun parse(text: String, lang: Lang, items: Map<String, String> = emptyMap(), withItems: Boolean = true): ParsedUtterance {
         val toks = tokenize(text)
         val joined = " " + toks.joinToString(" ") { it.norm } + " "
         fun has(list: List<String>) = list.any { joined.contains(" " + TextNorm.norm(it) + " ") }
@@ -69,7 +74,8 @@ object SpeechParser {
         val name = nameCandidate(toks, lang)
         val num = numbers(toks, lang)
         val amounts = num.amounts
-        val amount = amounts.lastOrNull()?.takeIf { it in MIN_PAISE..MAX_PAISE }
+        val lines = if (withItems) ItemParser.parse(text, lang, items) else emptyList()
+        val amount = (if (lines.isNotEmpty()) lines.sumOf { it.amountPaise } else amounts.lastOrNull())?.takeIf { it in MIN_PAISE..MAX_PAISE }
 
         val cues = ArrayList<Cue>()
         if (has(IntentWords.CANCEL)) cues += Cue.CANCEL
@@ -81,15 +87,15 @@ object SpeechParser {
 
         var bp = BASE_BP
         if (num.fuzzy || num.range) bp -= 2000
-        if (!num.range && num.all.distinct().size > 1) bp -= 2000
+        if (lines.isEmpty() && !num.range && num.all.distinct().size > 1) bp -= 2000
         val item = items.entries.firstOrNull { (n, _) -> toks.any { it.norm == TextNorm.norm(n) } }?.value
             ?: items.entries.firstOrNull { (n, _) -> val nn = TextNorm.norm(n); nn.length >= 4 && toks.any { Text.levenshtein(it.norm, nn) <= 1 } }?.value
-        return ParsedUtterance(amount, intent, cues, name, item, bp.coerceIn(0, 10000), num.all)
+        return ParsedUtterance(amount, intent, cues, name, item, bp.coerceIn(0, 10000), num.all, lines)
     }
 
     /** Converts a parse into capture signals (spec §7.6). */
     fun toSignals(p: ParsedUtterance, tsMs: Long, customerId: String? = null): List<Signal> = buildList {
-        if (p.amountPaise != null) add(SpeechAmount(tsMs, p.amountPaise, p.intent, customerId, p.confBp, p.itemCode, p.nameCandidate))
+        if (p.amountPaise != null) add(SpeechAmount(tsMs, p.amountPaise, p.intent, customerId, p.confBp, p.itemCode, p.nameCandidate, p.lines))
         else if (p.itemCode != null) add(SpeechItem(tsMs, p.itemCode))
         p.cues.forEach { add(SpeechCue(tsMs + 1, it)) }
     }

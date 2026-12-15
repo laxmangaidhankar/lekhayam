@@ -207,6 +207,13 @@ class CaptureCoordinator @Inject constructor(
     /** A short on-screen message (no speech), e.g. "this note was already received today". */
     fun notice(text: String) = _state.update { it.copy(lastMessage = text) }
 
+    /** "Edit" on the pending card: stop the auto-save and open the entry sheet with this draft. */
+    fun editPending() {
+        val p = _state.value.pending ?: return
+        pendingJob?.cancel()
+        _state.update { it.copy(pending = null, editDraft = p.draft) }
+    }
+
     fun clearEdit() = _state.update { it.copy(editDraft = null) }
 
     /** Commit the pending entry immediately (tap on the chip). */

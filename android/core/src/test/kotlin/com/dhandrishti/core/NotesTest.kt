@@ -4,20 +4,6 @@ import com.dhandrishti.core.fusion.FusionEngine
 import com.dhandrishti.core.fusion.NoteSeen
 import com.dhandrishti.core.fusion.Resolution
 import com.dhandrishti.core.fusion.SpeechAmount
-import com.dhandrishti.core.ledger.LedgerView
-import com.dhandrishti.core.ledger.SeqPayload
-import com.dhandrishti.core.model.CaptureSource
-import com.dhandrishti.core.model.CorrectionPayload
-import com.dhandrishti.core.model.EntryType
-import com.dhandrishti.core.model.Evidence
-import com.dhandrishti.core.model.NoteEvidence
-import com.dhandrishti.core.model.PaymentMode
-import com.dhandrishti.core.model.SalePayload
-import com.dhandrishti.core.plausibility.FlagCode
-import com.dhandrishti.core.plausibility.PlausibilityEngine
-import com.dhandrishti.core.plausibility.PlausibilityInput
-import com.dhandrishti.core.plausibility.ReplayDetector
-import com.dhandrishti.core.plausibility.ReplayEvent
 import com.dhandrishti.core.vision.Box
 import com.dhandrishti.core.vision.NoteDetection
 import com.dhandrishti.core.vision.NoteTracker
@@ -26,8 +12,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 class NotesTest {
     private val small = Box(0.40f, 0.50f, 0.60f, 0.60f)
@@ -99,49 +83,6 @@ class NotesTest {
         assertNull(SerialText.normalise("155123456"))
         assertNull(SerialText.extract(listOf("Ph 9876543210")))
         assertEquals("1ZB123456", SerialText.normalise("12B123456"))
-    }
-
-    // ---- replay → REPLAYED_NOTE ----
-    private val day0 = LocalDate.of(2026, 12, 1)
-    private val t0 = day0.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli() + 36_000_000
-
-    private fun sale(seq: Long, ts: Long, vararg serials: String?) = SeqPayload(seq, SalePayload(
-        EntryType.SALE, ts, 0, "b", 10000, PaymentMode.CASH, cashPaise = 10000, source = CaptureSource.AUTO, confidenceBp = 9000,
-        evidence = Evidence(notes = serials.map { NoteEvidence(100, it) }),
-    ))
-
-    @Test fun replayWithin24h() {
-        val v = LedgerView(listOf(
-            sale(1, t0, "aaa"), sale(2, t0 + 60_000, "bbb"), sale(3, t0 + 120_000, "aaa", "aaa"), sale(4, t0 + 180_000, null),
-        ), ZoneOffset.UTC)
-        assertEquals(listOf(ReplayEvent(3, 1)), ReplayDetector.find(v))
-    }
-
-    @Test fun noReplayAfter24h() {
-        val v = LedgerView(listOf(sale(1, t0, "aaa"), sale(2, t0 + ReplayDetector.WINDOW_MS + 1, "aaa")), ZoneOffset.UTC)
-        assertTrue(ReplayDetector.find(v).isEmpty())
-    }
-
-    @Test fun voidedSaleDoesNotCount() {
-        val v = LedgerView(listOf(
-            sale(1, t0, "aaa"),
-            SeqPayload(2, CorrectionPayload(EntryType.CORRECTION, t0, 0, "b", 1, CorrectionPayload.VOID, reason = "x")),
-            sale(3, t0 + 60_000, "aaa"),
-        ), ZoneOffset.UTC)
-        assertTrue(ReplayDetector.find(v).isEmpty())
-    }
-
-    @Test fun replayedNoteLowersScoreWithCap() {
-        val rows = listOf(sale(1, t0, "n")) + (2L..8L).map { sale(it, t0 + it * 60_000, "n") }
-        val v = LedgerView(rows, ZoneOffset.UTC)
-        val replays = ReplayDetector.find(v)
-        assertEquals(7, replays.size)
-        val r = PlausibilityEngine.evaluate(PlausibilityInput(v, true, null, day0, day0, replays))
-        assertEquals(7, r.flags.count { it.code == FlagCode.REPLAYED_NOTE })
-        val one = PlausibilityEngine.evaluate(PlausibilityInput(v, true, null, day0, day0, replays.take(1)))
-        val none = PlausibilityEngine.evaluate(PlausibilityInput(v, true, null, day0, day0))
-        assertEquals(8, none.score - one.score)
-        assertEquals(40, none.score - r.score)
     }
 
     @Test fun lateSerialHashIsKeptByFusion() {

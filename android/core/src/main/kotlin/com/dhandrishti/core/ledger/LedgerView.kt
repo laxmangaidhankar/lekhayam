@@ -30,6 +30,7 @@ data class EffectiveSale(
     val confidenceBp: Int,
     val evidence: Evidence,
     val amended: Boolean,
+    val items: List<com.dhandrishti.core.model.ItemLine> = emptyList(),
 )
 
 data class EffectiveStock(val seq: Long, val tsMs: Long, val day: LocalDate, val amountPaise: Long)
@@ -66,7 +67,7 @@ class LedgerView(rows: List<SeqPayload>, private val zone: ZoneId) {
             if (r.seq in voided) return@mapNotNull null
             val amount = amended[r.seq] ?: p.amountPaise
             val (cash, upi) = split(p, amount)
-            EffectiveSale(r.seq, p.type, p.tsMs, day(p.tsMs), amount, p.mode, cash, upi, p.source, p.customerId, p.confidenceBp, p.evidence, r.seq in amended)
+            EffectiveSale(r.seq, p.type, p.tsMs, day(p.tsMs), amount, p.mode, cash, upi, p.source, p.customerId, p.confidenceBp, p.evidence, r.seq in amended, p.items)
         }
         stock = rows.mapNotNull { r ->
             val p = r.payload as? StockPayload ?: return@mapNotNull null

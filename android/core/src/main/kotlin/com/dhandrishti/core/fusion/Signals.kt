@@ -33,6 +33,8 @@ data class SpeechAmount(
     val itemCode: String? = null,
     /** Customer name heard; resolved to customerId by the app. Never signed. */
     val customerName: String? = null,
+    /** Spoken receipt lines; when present, [paise] is their total. */
+    val lines: List<com.dhandrishti.core.speech.SpokenLine> = emptyList(),
 ) : Signal
 
 /** An item name heard without an amount (extension, used for the weight-only rule). */

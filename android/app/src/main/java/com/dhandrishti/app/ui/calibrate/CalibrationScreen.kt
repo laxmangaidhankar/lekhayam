@@ -122,7 +122,7 @@ class CalibrationViewModel @Inject constructor(
 
     fun save(onDone: () -> Unit) = viewModelScope.launch {
         val u = ui.value
-        settings.update { it.copy(scaleRoi = u.scale, counterRoi = u.counter, motionThreshold = u.threshold ?: it.motionThreshold) }
+        settings.update { it.copy(cameraReady = true, scaleRoi = u.scale, counterRoi = u.counter, motionThreshold = u.threshold ?: it.motionThreshold) }
         onDone()
     }
 }

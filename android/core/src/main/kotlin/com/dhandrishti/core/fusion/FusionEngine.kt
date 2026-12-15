@@ -169,7 +169,12 @@ class FusionEngine(
                 upiRefHash = upis.firstNotNullOfOrNull { it.refHash },
                 sceneHash = signals.filterIsInstance<SceneSnapshot>().lastOrNull()?.dHashHex,
             )
-            val items = if (itemCode != null && grams != null) listOf(ItemLine(itemCode, grams = grams, ratePaisePerKg = rate)) else emptyList()
+            val spokenLines = spokenSig?.lines.orEmpty()
+            val items = when {
+                spokenLines.isNotEmpty() -> spokenLines.map { ItemLine(it.code, name = it.name, qty = it.qty, amountPaise = it.amountPaise) }
+                itemCode != null && grams != null -> listOf(ItemLine(itemCode, grams = grams, ratePaisePerKg = rate))
+                else -> emptyList()
+            }
             val draft = SaleDraft(
                 type = r.type, mode = r.mode, amountPaise = r.amount, cashPaise = r.cash, upiPaise = r.upi, items = items,
                 customerId = spokenSig?.customerId,
