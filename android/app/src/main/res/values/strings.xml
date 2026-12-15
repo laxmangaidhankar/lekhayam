@@ -130,4 +130,18 @@
     <string name="demo_note_detector">Demo: simulated note detector</string>
     <string name="demo_show_note">Simulate ₹%1$d note</string>
     <string name="demo_show_closeup">Simulate ₹%1$d close-up (real serial OCR)</string>
+    <!-- Plausibility flags -->
+    <string name="consistency_30d">Trust score (consistency checks, last 30 days)</string>
+    <string name="no_flags">No consistency flags.</string>
+    <string name="flag_chain_broken">Ledger chain broken</string>
+    <string name="flag_replayed_note">Same banknote counted again</string>
+    <string name="flag_duplicate_scene">Repeated counter scene</string>
+    <string name="flag_burst">Burst of sales</string>
+    <string name="flag_clock_rollback">Phone clock moved back</string>
+    <string name="flag_manual_heavy">Many typed-in entries</string>
+    <string name="flag_stock_mismatch">Sales much higher than stock bought</string>
+    <string name="flag_pre_loan_spike">Sudden rise in the last 7 days</string>
+    <string name="flag_cash_share_shift">Cash/UPI mix changed sharply</string>
+    <string name="flag_off_hours">Sales outside usual hours</string>
+    <string name="flag_low_history">Short history (band capped at MEDIUM)</string>
 </resources>

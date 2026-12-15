@@ -131,3 +131,22 @@
 - **Needs team:** (1) collect and label note photos, train on Linux/WSL/Colab, push `inr_notes.tflite` + `labels.txt`;
   (2) organisers: is pre-training allowed (spec §21); (3) real-device check with real notes: serial OCR under stall
   lighting, and confirm the number-panel pattern on current notes; (4) same note shown twice → REPLAYED_NOTE on the 2nd sale.
+
+## Phase 9 — plausibility
+- `PlausibilityEngine` now has every rule of spec §10:
+  - **P0:** CHAIN_BROKEN, REPLAYED_NOTE, CLOCK_ROLLBACK, MANUAL_HEAVY, LOW_HISTORY.
+  - **P1:** DUPLICATE_SCENE, BURST, STOCK_MISMATCH, PRE_LOAN_SPIKE.
+  - **P2:** CASH_SHARE_SHIFT, OFF_HOURS.
+
+  Integer maths throughout; flag details carry entry numbers and ratios only.
+- Interpretations (simplest reading of the spec; recorded here):
+  - BURST: the limit for a day is max(4, p99 of sales per active minute over the **14 days before that day**). The day itself is excluded so a burst cannot raise its own limit. Bursts do not overlap.
+  - CLOCK_ROLLBACK: wall time < max time seen − 60 s, or a wall vs. monotonic mismatch > 2 min within one bootId. One flag, −15. ClockPoints come from every ledger row (`PlausibilityEngine.clockPoints`).
+  - STOCK_MISMATCH: needs ≥7 distinct days with stock entries in the period.
+  - DUPLICATE_SCENE: one flag (−10) when any day has ≥3 pairs at Hamming ≤5.
+  - CASH_SHARE_SHIFT: needs ≥14 history days; σ floor of 2 percentage points.
+  - OFF_HOURS: 5th–95th percentile ±30 min over the previous 28 days; needs ≥50 sales.
+- Flags are computed on demand from the ledger (the Room `flags` table stays unused). Anyone holding the signed ledger can recompute them.
+- UI: a shared `TrustCard` (score, band, flags grouped with plain-language titles, capped penalties). It is used on **Integrity** (last 30 days, refreshed by "Verify chain") and on **Passport**. The passport integrity block (flag counts) and the dashboard explanations already covered all codes.
+- Tests: `PlausibilityTest` (16 cases, at least one per rule plus clean-history and low-history checks). `:core:test` ✅ (83), `:app:testDebugUnitTest` ✅, `:app:assembleDebug` ✅.
+- **Needs team (real data):** DUPLICATE_SCENE uses the counter-ROI scene hash taken when motion stops. On a stall with an empty counter, many sales may look alike. Check the false-positive rate with a day of real captures before relying on it.

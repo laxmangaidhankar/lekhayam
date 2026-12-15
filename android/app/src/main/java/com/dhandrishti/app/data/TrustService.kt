@@ -16,10 +16,12 @@ class TrustService @Inject constructor(private val ledger: LedgerRepository) {
 
     suspend fun evaluate(from: LocalDate, to: LocalDate): Evaluation {
         val chain = ledger.verify()
-        val view = ledger.snapshotView()
+        val rows = ledger.snapshotRows()
+        val view = com.dhandrishti.core.ledger.LedgerView(rows, ledger.zone)
         val trust = PlausibilityEngine.evaluate(
             PlausibilityInput(view = view, chainValid = chain.valid, chainBrokenAt = chain.firstBadSeq, from = from, to = to,
-                replays = com.dhandrishti.core.plausibility.ReplayDetector.find(view)),
+                replays = com.dhandrishti.core.plausibility.ReplayDetector.find(view),
+                clocks = PlausibilityEngine.clockPoints(rows)),
         )
         return Evaluation(view, chain, trust)
     }

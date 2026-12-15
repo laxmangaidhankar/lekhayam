@@ -60,6 +60,9 @@ class LedgerRepository @Inject constructor(
     fun view(entries: List<LedgerEntry>): LedgerView =
         LedgerView(entries.mapNotNull { e -> e.payload?.let { SeqPayload(e.entity.seq, it) } }.sortedBy { it.seq }, zone)
 
+    suspend fun snapshotRows(): List<SeqPayload> =
+        dao.all().mapNotNull { e -> Payloads.decode(e.payloadJson)?.let { SeqPayload(e.seq, it) } }.sortedBy { it.seq }
+
     suspend fun snapshotView(): LedgerView = view(dao.all().map { LedgerEntry(it, Payloads.decode(it.payloadJson)) })
 
     /** Creates the device key and the KEY_INIT genesis entry (seq 0) if they do not exist yet. */

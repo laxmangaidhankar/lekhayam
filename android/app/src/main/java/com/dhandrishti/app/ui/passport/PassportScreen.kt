@@ -116,14 +116,7 @@ fun PassportScreen(vm: PassportViewModel = hiltViewModel()) {
             listOf(7, 30, 90).forEach { d -> FilterChip(ui.days == d, { vm.setDays(d) }, label = { Text(stringResource(R.string.last_n_days, d)) }) }
         }
         ui.trust?.let { t ->
-            SectionCard(container = bandColor(t.band)) {
-                Text(stringResource(R.string.trust_score), color = Color.White)
-                Text("${t.score} / 100 · ${t.band.name}", color = Color.White, style = MaterialTheme.typography.displayMedium)
-            }
-            if (t.flags.isNotEmpty()) SectionCard {
-                Text(stringResource(R.string.flags), style = MaterialTheme.typography.titleMedium)
-                t.flags.forEach { f -> Text("• ${f.code.name}: ${f.detail}" + if (f.penalty > 0) " (−${f.penalty})" else "", style = MaterialTheme.typography.bodySmall) }
-            }
+            com.dhandrishti.app.ui.integrity.TrustCard(t, stringResource(R.string.trust_score))
         }
         ui.metrics?.let { m ->
             SectionCard {

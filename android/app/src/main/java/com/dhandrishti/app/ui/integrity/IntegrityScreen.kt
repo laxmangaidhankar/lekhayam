@@ -50,6 +50,7 @@ data class IntegrityUi(
     val securityLevel: String = "",
     val tamperMessage: String? = null,
     val canRestore: Boolean = false,
+    val trust: com.dhandrishti.core.plausibility.TrustResult? = null,
 )
 
 @HiltViewModel
@@ -57,6 +58,7 @@ class IntegrityViewModel @Inject constructor(
     private val ledger: LedgerRepository,
     private val tamper: TamperSimulator,
     private val signer: KeystoreSigner,
+    private val trustService: com.dhandrishti.app.data.TrustService,
     settings: SettingsRepository,
 ) : ViewModel() {
     private val _ui = MutableStateFlow(IntegrityUi(canRestore = tamper.canRestore))
@@ -75,6 +77,9 @@ class IntegrityViewModel @Inject constructor(
         _ui.update { it.copy(verifying = true) }
         val r = ledger.verify()
         _ui.update { it.copy(report = r, verifying = false) }
+        val today = java.time.LocalDate.now(ledger.zone)
+        val t = runCatching { trustService.evaluate(today.minusDays(29), today).trust }.getOrNull()
+        _ui.update { it.copy(trust = t) }
     }
 
     fun simulateEdit() = viewModelScope.launch {
@@ -123,6 +128,7 @@ fun IntegrityScreen(vm: IntegrityViewModel = hiltViewModel(), extra: @Composable
                 }
             }
         }
+        ui.trust?.let { TrustCard(it, stringResource(R.string.consistency_30d)) }
         SectionCard {
             KeyValue(stringResource(R.string.chain_length), (ui.report?.length ?: 0).toString())
             KeyValue(stringResource(R.string.head_hash), ui.report?.headHashHex?.take(16)?.plus("…") ?: "—")

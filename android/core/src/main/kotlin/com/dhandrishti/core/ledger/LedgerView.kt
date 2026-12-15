@@ -77,6 +77,7 @@ class LedgerView(rows: List<SeqPayload>, private val zone: ZoneId) {
     }
 
     fun day(tsMs: Long): LocalDate = Instant.ofEpochMilli(tsMs).atZone(zone).toLocalDate()
+    fun minuteOfDay(tsMs: Long): Int = Instant.ofEpochMilli(tsMs).atZone(zone).let { it.hour * 60 + it.minute }
 
     private fun split(p: SalePayload, amount: Long): Pair<Long, Long> = when (p.mode) {
         PaymentMode.CASH -> amount to 0L
