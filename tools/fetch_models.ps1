@@ -29,7 +29,12 @@ foreach ($line in $lines) {
         if (Test-Path $dest) { "{0}  {1}" -f (Get-FileHash $dest -Algorithm SHA256).Hash.ToLower(), $rel }
         continue
     }
-    if (Test-Path $dest) { Write-Host "ok       $rel"; continue }
+    if (Test-Path $dest) {
+        # A file left by a broken download must not count as "ok": check its hash when one is pinned.
+        if ($sha -eq "-" -or (Get-FileHash $dest -Algorithm SHA256).Hash.ToLower() -eq $sha) { Write-Host "ok       $rel"; continue }
+        Write-Host "bad hash $rel (partial download?), fetching again"
+        Remove-Item $dest
+    }
     if ($url -eq "-" -or -not $url) { Write-Host "MANUAL   $rel  (see ml/asr/README.md, ml/currency/README.md, README.md#models)"; continue }
     New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
     Write-Host "download $rel"
