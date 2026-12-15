@@ -9,9 +9,11 @@ import javax.inject.Inject
 class DhanDrishtiApp : Application() {
     @Inject lateinit var coordinator: CaptureCoordinator
     @Inject lateinit var llm: com.dhandrishti.app.llm.LlmClient
+    @Inject lateinit var models: com.dhandrishti.app.models.ModelManager
 
     override fun onCreate() {
         super.onCreate()
+        models.ensureDirs()
         coordinator.start()
     }
 

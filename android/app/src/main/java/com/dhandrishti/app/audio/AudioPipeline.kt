@@ -61,7 +61,10 @@ class AudioPipeline @Inject constructor(
         if (job?.isActive == true) return
         job = scope.launch(Dispatchers.Default) {
             val lang = settings.current().asrLang
-            if (!hasModels(lang) || !asr.load(lang)) { state.value = AudioState.NO_MODEL; return@launch }
+            if (!hasModels(lang) || !asr.load(lang)) {
+                Log.w(TAG, "no speech model for $lang: vad=${models.exists(ModelManager.VAD)} tokens=${models.exists(ModelManager.asrDir(lang.name.lowercase()) + "/tokens.txt")} root=${models.root}")
+                state.value = AudioState.NO_MODEL; return@launch
+            }
             val v = runCatching {
                 Vad(null, VadModelConfig(
                     sileroVadModelConfig = SileroVadModelConfig(
