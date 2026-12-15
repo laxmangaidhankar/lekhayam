@@ -9,6 +9,11 @@ The app loads an offline recogniser from `files/models/asr/<mr|hi>/` on the phon
 
 Plus `files/models/asr/silero_vad.onnx` (MIT), which `tools/fetch_models.ps1` downloads automatically.
 
+## Ready-made packs (used now)
+`tools\fetch_models.ps1` downloads Marathi and Hindi from huggingface.co/udyogmandir/indicconformer-sherpa-onnx
+(AI4Bharat IndicConformer large, CTC, int8, MIT) and checks the SHA-256 pinned in `tools/checksums.txt`.
+Then `tools\push_models.ps1` copies them to the phone. The steps below are only needed to build your own export.
+
 ## Marathi (default)
 AI4Bharat IndicConformer Marathi (MIT). It needs a sherpa-onnx compatible ONNX export of the CTC head:
 1. Check the sherpa-onnx pre-trained model list (`asr-models` release) for a ready Indic/Marathi NeMo CTC pack first.

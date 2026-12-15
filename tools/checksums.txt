@@ -3,10 +3,10 @@
 # "-" as sha256 means "not pinned yet": the app shows the file as present but unverified.
 # After downloading, run tools/fetch_models.ps1 -PrintHashes and paste the hashes here.
 -  asr/silero_vad.onnx         https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
--  asr/mr/model.int8.onnx      -
--  asr/mr/tokens.txt           -
--  asr/hi/model.int8.onnx      -
--  asr/hi/tokens.txt           -
+4db33caab4924d30858864f274b133167cdbd6a33718ea2001c230653a94db10  asr/mr/model.int8.onnx  https://huggingface.co/udyogmandir/indicconformer-sherpa-onnx/resolve/main/mr/model.int8.onnx
+1fa2b1c57360011169a4c47d987b41662ab1187c11fcbfa2af2bd827560b2f65  asr/mr/tokens.txt  https://huggingface.co/udyogmandir/indicconformer-sherpa-onnx/resolve/main/mr/tokens.txt
+affd812b0f3039a46f90b37aa02b06460342fed7bf63b9ed89dfa8fca5743e1a  asr/hi/model.int8.onnx  https://huggingface.co/udyogmandir/indicconformer-sherpa-onnx/resolve/main/hi/model.int8.onnx
+152e58dc9469feb8f74fb006245616ad7cd91b3f7a5ace72ec53f970db10c981  asr/hi/tokens.txt  https://huggingface.co/udyogmandir/indicconformer-sherpa-onnx/resolve/main/hi/tokens.txt
 -  vision/inr_notes.tflite     -
 -  vision/labels.txt           -
 -  vision/sevenseg.tflite      -

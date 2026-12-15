@@ -100,12 +100,12 @@
     <string name="capture_channel">Live capture</string>
     <string name="capture_notification">%1$s — हिशोब चालू आहे</string>
     <string name="pause">Pause</string>
-    <string name="listening">● Listening</string>
+    <string name="listening">Listening…</string>
     <string name="paused">Paused</string>
-    <string name="start_capture">Start live capture</string>
-    <string name="stop_capture">Pause capture</string>
+    <string name="start_capture">Start capturing</string>
+    <string name="stop_capture">Stop</string>
     <string name="heard">Heard: %1$s</string>
-    <string name="asr_model_missing">Speech model not installed — see Settings → Models. Manual entry and UPI still work.</string>
+    <string name="asr_model_missing">Speech model not installed yet. The camera still runs, and you can add entries by hand.</string>
     <string name="type_utterance">Type what was said (tests the parser)</string>
     <string name="send">Send</string>
 
@@ -236,4 +236,34 @@
     <string name="receipt_payment">Payment</string>
     <string name="receipt_signature">Signature</string>
     <string name="receipt_thanks">Thank you, visit again</string>
+
+    <string name="start_capture_help">Camera and mic record each sale. Just speak the amount.</string>
+    <string name="greet_morning">good morning,</string>
+    <string name="greet_afternoon">good afternoon,</string>
+    <string name="greet_evening">good evening,</string>
+    <string name="sec_today">Today</string>
+    <string name="sec_live">Live capture</string>
+    <string name="sec_quick">Quick actions</string>
+    <string name="sec_recent">Recent</string>
+    <string name="tile_cash">Cash sales</string>
+    <string name="tile_udhaar">Udhaar given</string>
+    <string name="today_footer">%1$d entries · %2$s udhaar paid back</string>
+    <string name="setup_camera_pending">Not done yet. Takes one minute.</string>
+    <string name="setup_camera_done">Done. Tap to adjust.</string>
+    <string name="manual_sub">Cash or udhaar, with items</string>
+    <string name="help_title">Help &amp; support</string>
+    <string name="help_sub">How to speak, receipts, tips</string>
+    <string name="see_all">See all records</string>
+    <string name="help_1_t">1. Start capturing</string>
+    <string name="help_1_b">Keep the phone on a stand facing your counter and tap Start capturing. It works without internet.</string>
+    <string name="help_2_t">2. Say the sale</string>
+    <string name="help_2_b">"एकशे वीस झाले" or "सौ बीस हो गए" records a ₹120 cash sale. For items say "टोमॅटो चाळीस, कांदा साठ"; the total is added up for you.</string>
+    <string name="help_3_t">3. Udhaar</string>
+    <string name="help_3_b">"शाम का 200 उधार" gives udhaar. "शाम ने 200 दिए" records it paid back. See the Udhaar tab for who owes what.</string>
+    <string name="help_4_t">4. Check and undo</string>
+    <string name="help_4_b">Every entry shows for 5 seconds before it is saved. Tap Undo, or say "नाही" / "नहीं". Tap Edit to fix the amount or items.</string>
+    <string name="help_5_t">5. Receipts</string>
+    <string name="help_5_b">Tap the receipt icon on any entry to make a PDF with your items, total and signature. Share it on WhatsApp or print it.</string>
+    <string name="help_6_t">Speech language</string>
+    <string name="help_6_b">Marathi and Hindi are supported. Change it in Settings.</string>
 </resources>

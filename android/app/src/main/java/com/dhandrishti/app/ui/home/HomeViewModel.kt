@@ -28,7 +28,12 @@ import java.io.File
 import java.time.LocalDate
 import javax.inject.Inject
 
-data class HomeUi(val today: DayTotals = DayTotals(), val recent: List<EffectiveSale> = emptyList())
+data class HomeUi(
+    val today: DayTotals = DayTotals(),
+    val recent: List<EffectiveSale> = emptyList(),
+    /** Days of the last week that have at least one entry (ticks in the week strip). */
+    val activeDays: Set<LocalDate> = emptySet(),
+)
 data class ReceiptReady(val sale: EffectiveSale, val file: File)
 
 @HiltViewModel
@@ -43,7 +48,11 @@ class HomeViewModel @Inject constructor(
 ) : ViewModel() {
     val ui: StateFlow<HomeUi> = ledger.entries.map { list ->
         val v = ledger.view(list)
-        HomeUi(v.totalsFor(LocalDate.now(ledger.zone)), v.sales.sortedByDescending { it.seq }.take(8))
+        val today = LocalDate.now(ledger.zone)
+        HomeUi(
+            v.totalsFor(today), v.sales.sortedByDescending { it.seq }.take(6),
+            v.sales.map { it.day }.filter { !it.isBefore(today.minusDays(6)) }.toSet(),
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUi())
 
     val profile: StateFlow<Profile> = profiles.profile.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Profile())

@@ -10,6 +10,11 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.navigation.NavHostController
+import com.dhandrishti.app.ui.theme.Ink
+import com.dhandrishti.app.ui.theme.Muted
+import com.dhandrishti.app.ui.theme.Paper
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,16 +58,15 @@ fun AppNav(onLock: () -> Unit) {
     val current = backStack?.destination?.route
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = Paper) {
                 tabs.forEach { tab ->
                     NavigationBarItem(
                         selected = current == tab.route,
-                        onClick = {
-                            nav.navigate(tab.route) {
-                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true; restoreState = true
-                            }
-                        },
+                        onClick = { nav.goTab(tab.route) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Paper, indicatorColor = Ink, selectedTextColor = Ink,
+                            unselectedIconColor = Muted, unselectedTextColor = Muted,
+                        ),
                         icon = { Icon(tab.icon, contentDescription = stringResource(tab.label)) },
                         label = { Text(stringResource(tab.label)) },
                     )
@@ -71,11 +75,16 @@ fun AppNav(onLock: () -> Unit) {
         },
     ) { padding ->
         NavHost(nav, startDestination = Routes.HOME, Modifier.padding(padding)) {
-            composable(Routes.HOME) { HomeScreen(onSetupCamera = { nav.navigate(Routes.CALIBRATE) }) }
+            composable(Routes.HOME) { HomeScreen(onSetupCamera = { nav.navigate(Routes.CALIBRATE) }, onSeeAll = { nav.goTab(Routes.LEDGER) }) }
             composable(Routes.LEDGER) { LedgerScreen() }
             composable(Routes.UDHAAR) { UdhaarScreen() }
             composable(Routes.SETTINGS) { SettingsScreen(onSetupCamera = { nav.navigate(Routes.CALIBRATE) }, onLock = onLock) }
             composable(Routes.CALIBRATE) { CalibrationScreen(onDone = { nav.popBackStack() }) }
         }
     }
+}
+
+private fun NavHostController.goTab(route: String) = navigate(route) {
+    popUpTo(graph.findStartDestination().id) { saveState = true }
+    launchSingleTop = true; restoreState = true
 }

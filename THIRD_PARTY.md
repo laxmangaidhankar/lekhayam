@@ -15,7 +15,6 @@ Versions match `android/gradle/libs.versions.toml` and `web/package.json`.
 | Dagger Hilt | 2.61 | Apache-2.0 | github.com/google/dagger |
 | kotlinx.serialization | 1.13.0 | Apache-2.0 | github.com/Kotlin/kotlinx.serialization |
 | kotlinx.coroutines | 1.11.0 | Apache-2.0 | github.com/Kotlin/kotlinx.coroutines |
-| ZXing core | 3.5.4 | Apache-2.0 | github.com/zxing/zxing |
 | MediaPipe Tasks Vision (ObjectDetector) | 1.4.0 | Apache-2.0 | ai.google.dev/edge/mediapipe |
 | LiteRT-LM Android (`com.google.ai.edge.litertlm:litertlm-android`) | 0.20.1 | Apache-2.0 | github.com/google-ai-edge/LiteRT-LM |
 | JUnit | 4.13.2 | EPL-1.0 | junit.org |
@@ -43,8 +42,8 @@ Versions match `android/gradle/libs.versions.toml` and `web/package.json`.
 | Model | File | Licence | Source |
 |---|---|---|---|
 | Silero VAD | `asr/silero_vad.onnx` | MIT | github.com/snakers4/silero-vad via sherpa-onnx `asr-models` release |
-| IndicConformer Marathi (AI4Bharat) | `asr/mr/*` | MIT (verify on model card) | huggingface.co/ai4bharat — sherpa export, see `ml/asr/README.md` |
-| Hindi ASR (optional) | `asr/hi/*` | check model card | see `ml/asr/README.md` |
+| IndicConformer Marathi (AI4Bharat, `indicconformer_stt_mr_hybrid_ctc_rnnt_large`, CTC, int8) | `asr/mr/*` | MIT | huggingface.co/udyogmandir/indicconformer-sherpa-onnx (sherpa-onnx metadata on the OpenVoiceOS ONNX export) |
+| IndicConformer Hindi (AI4Bharat, `indicconformer_stt_hi_hybrid_ctc_rnnt_large`, CTC, int8) | `asr/hi/*` | MIT | huggingface.co/udyogmandir/indicconformer-sherpa-onnx |
 | Gemma E2B-class LLM (LiteRT-LM format) | `llm/gemma.litertlm` | Gemma Terms of Use (accept on the model page) | huggingface.co/litert-community |
 | INR banknote detector (our training, MediaPipe Model Maker) | `vision/inr_notes.tflite` + `labels.txt` | ours; training data licence to be recorded here | `ml/currency/` |
 

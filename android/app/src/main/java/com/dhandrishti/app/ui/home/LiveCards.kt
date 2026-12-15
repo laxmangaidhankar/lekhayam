@@ -22,6 +22,8 @@ import com.dhandrishti.app.capture.ConfirmUi
 import com.dhandrishti.app.capture.PendingUi
 import com.dhandrishti.app.ui.components.BigButton
 import com.dhandrishti.app.ui.components.BigOutlinedButton
+import com.dhandrishti.app.ui.theme.Ink
+import com.dhandrishti.app.ui.theme.Paper
 import com.dhandrishti.app.ui.components.SectionCard
 import com.dhandrishti.app.ui.modeLabel
 import com.dhandrishti.app.ui.theme.Alarm
@@ -50,14 +52,14 @@ fun PendingCard(p: PendingUi, onUndo: () -> Unit, onCommit: () -> Unit, onEdit: 
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(p.id) { while (now < p.deadlineMs) { delay(100); now = System.currentTimeMillis() } }
     val left = ((p.deadlineMs - now).coerceAtLeast(0)).toFloat() / CaptureCoordinator.UNDO_MS
-    SectionCard(container = Leaf) {
+    SectionCard(container = Ink) {
         Text(draftLabel(p.draft), color = Color.White, style = MaterialTheme.typography.headlineMedium)
         DraftItems(p.draft)
         LinearProgressIndicator(progress = { left }, modifier = Modifier.fillMaxWidth(), color = Color.White)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BigButton(stringResource(R.string.undo), Modifier.weight(1f), color = Alarm, onClick = onUndo)
-            BigButton(stringResource(R.string.edit), Modifier.weight(1f), color = Amber, onClick = onEdit)
-            BigButton(stringResource(R.string.ok), Modifier.weight(1f), color = Sky, onClick = onCommit)
+            BigOutlinedButton(stringResource(R.string.undo), Modifier.weight(1f), light = true, onClick = onUndo)
+            BigOutlinedButton(stringResource(R.string.edit), Modifier.weight(1f), light = true, onClick = onEdit)
+            BigButton(stringResource(R.string.ok), Modifier.weight(1f), color = Paper, onClick = onCommit)
         }
     }
 }
@@ -65,13 +67,13 @@ fun PendingCard(p: PendingUi, onUndo: () -> Unit, onCommit: () -> Unit, onEdit: 
 /** Not sure enough: ask "बरोबर?" and listen for हो / नाही. */
 @Composable
 fun ConfirmCard(c: ConfirmUi, onYes: () -> Unit, onNo: () -> Unit) {
-    SectionCard(container = MaterialTheme.colorScheme.secondary) {
+    SectionCard(container = Ink) {
         Text(c.question, color = Color.White, style = MaterialTheme.typography.titleLarge)
         Text(draftLabel(c.draft), color = Color.White, style = MaterialTheme.typography.headlineMedium)
         DraftItems(c.draft)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BigButton(stringResource(R.string.yes), Modifier.weight(1f), color = Leaf, onClick = onYes)
-            BigButton(stringResource(R.string.no_edit), Modifier.weight(1f), color = Alarm, onClick = onNo)
+            BigButton(stringResource(R.string.yes), Modifier.weight(1f), color = Paper, onClick = onYes)
+            BigOutlinedButton(stringResource(R.string.no_edit), Modifier.weight(1f), light = true, onClick = onNo)
         }
     }
 }
