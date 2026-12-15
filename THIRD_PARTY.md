@@ -10,6 +10,7 @@ Versions match `android/gradle/libs.versions.toml` and `web/package.json`.
 | Kotlin (KGP, stdlib) | 2.4.0 | Apache-2.0 | kotlinlang.org |
 | KSP | 2.3.15 | Apache-2.0 | github.com/google/ksp |
 | AndroidX Core, Activity, Lifecycle, Navigation, Room, DataStore, WorkManager, CameraX, Hilt-AndroidX | see catalog | Apache-2.0 | developer.android.com/jetpack |
+| ML Kit Text Recognition v2 (bundled Latin model, `com.google.mlkit:text-recognition`) | 16.0.1 | ML Kit Terms of Service (free, on-device) | developers.google.com/ml-kit |
 | Jetpack Compose (BOM 2026.12.00), Material 3 | BOM | Apache-2.0 | developer.android.com/jetpack/compose |
 | Dagger Hilt | 2.61 | Apache-2.0 | github.com/google/dagger |
 | kotlinx.serialization | 1.13.0 | Apache-2.0 | github.com/Kotlin/kotlinx.serialization |

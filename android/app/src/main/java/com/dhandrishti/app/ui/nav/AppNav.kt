@@ -31,6 +31,10 @@ import com.dhandrishti.app.ui.passport.PassportScreen
 import com.dhandrishti.app.ui.onboarding.OnboardingScreen
 import com.dhandrishti.app.ui.integrity.IntegrityScreen
 import com.dhandrishti.app.ui.ledger.LedgerScreen
+import com.dhandrishti.app.ui.calibrate.CalibrationScreen
+import com.dhandrishti.app.ui.components.BigOutlinedButton
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.unit.dp
 
 object Routes {
     const val ONBOARDING = "onboarding"
@@ -41,6 +45,7 @@ object Routes {
     const val PASSPORT = "passport"
     const val INTEGRITY = "integrity"
     const val SETTINGS = "settings"
+    const val CALIBRATE = "calibrate"
 }
 
 private data class Tab(val route: String, @param:StringRes val label: Int, val icon: ImageVector)
@@ -87,7 +92,12 @@ fun AppNav(startOnboarding: Boolean) {
             composable(Routes.STOCK) { PlaceholderScreen("Stock") }
             composable(Routes.PASSPORT) { PassportScreen() }
             composable(Routes.INTEGRITY) { IntegrityScreen() }
-            composable(Routes.SETTINGS) { PlaceholderScreen("Settings") }
+            composable(Routes.SETTINGS) {
+                Column(Modifier.padding(16.dp)) {
+                    BigOutlinedButton(stringResource(R.string.calib_title)) { nav.navigate(Routes.CALIBRATE) }
+                }
+            }
+            composable(Routes.CALIBRATE) { CalibrationScreen(onDone = { nav.popBackStack() }) }
         }
     }
 }

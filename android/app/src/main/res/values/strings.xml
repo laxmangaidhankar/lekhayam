@@ -108,4 +108,15 @@
     <string name="asr_model_missing">Speech model not installed — see Settings → Models. Manual entry and UPI still work.</string>
     <string name="type_utterance">Type what was said (tests the parser)</string>
     <string name="send">Send</string>
+
+    <!-- Calibration -->
+    <string name="calib_title">Set up the camera</string>
+    <string name="calib_help">Put the phone on its stand. Drag on the picture to draw a box around the scale display (blue), then select Cash area and draw a box around where money is handed over (green).</string>
+    <string name="roi_scale">Scale display</string>
+    <string name="roi_counter">Cash area</string>
+    <string name="test_scale">Test: read the scale now</string>
+    <string name="scale_reads">Scale reads: %1$s</string>
+    <string name="measure_baseline">Measure still background (keep hands away 4 s)</string>
+    <string name="baseline_running">Measuring… keep still</string>
+    <string name="motion_threshold">Motion threshold: %1$d</string>
 </resources>

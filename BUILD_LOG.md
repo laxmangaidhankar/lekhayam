@@ -77,3 +77,19 @@
 - `tools/fetch_models.ps1`, `tools/push_models.ps1`, `ml/asr/README.md` written.
 - **Needs team:** a sherpa-compatible Marathi ASR model (IndicConformer export, see `ml/asr/README.md`) in `models/asr/mr/`;
   then on a phone say "एकशे वीस झाले" and "शामला उधार पन्नास लिहून ठेव". Until then the speech path can be tested with the typed-utterance tool.
+
+## Phase 6 — camera + scale
+- core `vision/Vision.kt`: `Luma` (downscale), `MotionDetector` (running-average background, MAD), `MotionCalibrator`
+  (idle mean + 4σ, min 6), `DHash` (64-bit scene hash, Hamming), `ScaleOcr` (picks the largest numeric token, O→0 / l→1
+  fixes, kg→grams), `ScaleStabilizer` (±5 g for ≥3 frames over ≥600 ms → ScaleStable; zero held 1 s → ScaleZero). `VisionTest` ✅.
+- app: `CameraHost` (CameraX ImageAnalysis 640×480 KEEP_ONLY_LATEST + ImageCapture, bound to the capture service lifecycle;
+  1 fps idle, `detectorFps` when active; counter-ROI motion → MotionChange/SceneSnapshot; scale-ROI OCR at `ocrFps` → stabiliser
+  → ScaleStable/ScaleZero; `FrameHook` list for Phase 8 note detection; back to idle after 3 s still + scale at zero).
+  `TextOcr` → `MlKitTextOcr` (bundled, offline), `MlKitScaleReader` (grayscale, contrast stretch, ×2, retries inverted),
+  `SevenSegScaleReader` (stub that returns null until `vision/sevenseg.tflite` exists; never invents a reading).
+- `CalibrationScreen` (Settings → Set up the camera): live preview, drag to draw scale (blue) and cash-area (green) boxes,
+  "Test: read the scale now", 4 s still-background measurement → motion threshold, save to DataStore.
+  Onboarding will reuse it in Phase 14.
+- Tests: `:core:test` ✅, `:app:testDebugUnitTest` ✅, `:app:assembleDebug` ✅.
+- **Needs team (real device):** calibrate on the stall stand; check the scale is read within ~1 s of settling on the
+  team's actual scale (LCD and LED); check the idle CPU use with the service running (target: 1 fps idle analysis).
