@@ -78,6 +78,9 @@ class CameraHost @Inject constructor(
 
     init { scope.launch { settingsRepo.settings.collect { settings = it; motion.threshold = it.motionThreshold } } }
 
+    /** Switch to ACTIVE now (demo panel: a simulated note should be analysed at the full rate). */
+    fun wake() { lastMotionTs = System.currentTimeMillis(); _state.value = _state.value.copy(active = true) }
+
     fun start(owner: LifecycleOwner) {
         val future = ProcessCameraProvider.getInstance(context)
         future.addListener({

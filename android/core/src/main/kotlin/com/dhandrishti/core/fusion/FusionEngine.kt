@@ -43,6 +43,8 @@ class FusionEngine(
     private var zeroAt: Long? = null
     private var motionActive = false
     private var motionQuietSince = 0L
+    /** Note tracks that belonged to already-closed windows; a late serial re-send for them must not open a new one. */
+    private val closedTracks = ArrayDeque<Long>()
 
     val isOpen: Boolean get() = openedAt != null
 
@@ -53,6 +55,7 @@ class FusionEngine(
             if (!s.active) motionQuietSince = s.tsMs
         }
         out += tick(s.tsMs)
+        if (openedAt == null && s is NoteSeen && s.trackId in closedTracks) return out
         if (openedAt == null) {
             val opens = s is ScaleStable || s is NoteSeen || s is SpeechAmount || s is UpiCredit || s is SpeechItem
             if (!opens) return out
@@ -91,6 +94,7 @@ class FusionEngine(
 
     private fun close(ts: Long, reason: CloseReason): List<FusionEvent> {
         val signals = window.toList()
+        signals.filterIsInstance<NoteSeen>().forEach { closedTracks.addLast(it.trackId); if (closedTracks.size > 64) closedTracks.removeFirst() }
         reset()
         return listOf(FusionEvent.WindowClosed(ts, reason, resolve(signals, rateOf)))
     }
@@ -102,7 +106,8 @@ class FusionEngine(
         fun resolve(signals: List<Signal>, rateOf: (String) -> Long? = { null }): Resolution {
             val upis = signals.filterIsInstance<UpiCredit>()
             val upi = upis.sumOf { it.paise }
-            val notes = signals.filterIsInstance<NoteSeen>().distinctBy { it.trackId }
+            // One note per track; a later sighting of the same track may carry the serial hash (close-up gesture).
+            val notes = signals.filterIsInstance<NoteSeen>().groupBy { it.trackId }.values.map { g -> g.firstOrNull { it.serialHash != null }?.let { s -> g.first().copy(serialHash = s.serialHash) } ?: g.first() }
             val notesPaise = notes.sumOf { it.denom * 100L }
             val spokenSig = signals.filterIsInstance<SpeechAmount>().lastOrNull()
             val spoken = spokenSig?.paise

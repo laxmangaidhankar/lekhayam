@@ -16,6 +16,7 @@ Versions match `android/gradle/libs.versions.toml` and `web/package.json`.
 | kotlinx.serialization | 1.13.0 | Apache-2.0 | github.com/Kotlin/kotlinx.serialization |
 | kotlinx.coroutines | 1.11.0 | Apache-2.0 | github.com/Kotlin/kotlinx.coroutines |
 | ZXing core | 3.5.4 | Apache-2.0 | github.com/zxing/zxing |
+| MediaPipe Tasks Vision (ObjectDetector) | 1.4.0 | Apache-2.0 | ai.google.dev/edge/mediapipe |
 | JUnit | 4.13.2 | EPL-1.0 | junit.org |
 
 ## Web libraries
@@ -43,3 +44,9 @@ Versions match `android/gradle/libs.versions.toml` and `web/package.json`.
 | Silero VAD | `asr/silero_vad.onnx` | MIT | github.com/snakers4/silero-vad via sherpa-onnx `asr-models` release |
 | IndicConformer Marathi (AI4Bharat) | `asr/mr/*` | MIT (verify on model card) | huggingface.co/ai4bharat — sherpa export, see `ml/asr/README.md` |
 | Hindi ASR (optional) | `asr/hi/*` | check model card | see `ml/asr/README.md` |
+| INR banknote detector (our training, MediaPipe Model Maker) | `vision/inr_notes.tflite` + `labels.txt` | ours; training data licence to be recorded here | `ml/currency/` |
+
+## Training tools (not shipped)
+| Tool | Version | Licence |
+|---|---|---|
+| MediaPipe Model Maker (`mediapipe-model-maker`) | 0.2.1.4 | Apache-2.0 |

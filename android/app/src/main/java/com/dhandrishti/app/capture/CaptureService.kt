@@ -28,6 +28,7 @@ import javax.inject.Inject
 class CaptureService : LifecycleService() {
     @Inject lateinit var audio: AudioPipeline
     @Inject lateinit var camera: CameraHost
+    @Inject lateinit var notes: com.dhandrishti.app.vision.NoteHook
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -37,13 +38,13 @@ class CaptureService : LifecycleService() {
         if (useCamera) types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
         ServiceCompat.startForeground(this, NOTIF_ID, notification(), types)
         audio.start(lifecycleScope)
-        if (useCamera) camera.start(this)
+        if (useCamera) { notes.attach(); camera.start(this) }
         running.value = true
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
-        audio.stop(); camera.stop()
+        audio.stop(); camera.stop(); notes.detach()
         running.value = false
         super.onDestroy()
     }

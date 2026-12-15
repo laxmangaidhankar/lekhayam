@@ -1,0 +1,2 @@
+# Python 3.10 or 3.11 on Linux, macOS, WSL2 or Google Colab (Model Maker has no native Windows wheels).
+mediapipe-model-maker==0.2.1.4

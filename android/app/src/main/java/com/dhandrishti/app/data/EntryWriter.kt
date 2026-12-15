@@ -15,6 +15,7 @@ class EntryWriter @Inject constructor(
     private val ledger: LedgerRepository,
     private val customers: CustomerRepository,
     private val notes: LocalNoteDao,
+    private val serialSeen: com.dhandrishti.app.data.db.SerialSeenDao,
 ) {
     suspend fun commit(draft: SaleDraft, asrText: String? = null): LedgerEntity {
         var d = draft
@@ -22,6 +23,14 @@ class EntryWriter @Inject constructor(
         val s = ledger.stamp()
         val entity = ledger.append(d.toPayload(s.tsMs, s.monoMs, s.bootId))
         if (asrText != null || d.customerName != null) notes.upsert(LocalNoteEntity(entity.entryId, asrText, d.customerName))
+        // serial_seen: fast index of received note hashes for the live replay notice (the flag uses the ledger).
+        if (d.type == EntryType.SALE || d.type == EntryType.UDHAAR_REPAID) {
+            d.evidence.notes.mapNotNull { it.serialHash }.distinct().forEach { h ->
+                val prev = serialSeen.get(h)
+                serialSeen.upsert(prev?.copy(lastTsMs = s.tsMs, count = prev.count + 1)
+                    ?: com.dhandrishti.app.data.db.SerialSeenEntity(h, entity.seq, s.tsMs, 1))
+            }
+        }
         return entity
     }
 

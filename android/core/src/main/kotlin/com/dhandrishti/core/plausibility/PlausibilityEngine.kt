@@ -13,6 +13,7 @@ object PlausibilityEngine {
             flags += Flag(FlagCode.CHAIN_BROKEN, input.chainBrokenAt, 100, "Ledger chain verification failed at entry #${input.chainBrokenAt ?: "?"}")
             return TrustScorer.score(flags)
         }
+        flags += replayedNotes(input)
         flags += manualHeavy(input)
         flags += lowHistory(input)
         return TrustScorer.score(flags)
@@ -20,6 +21,15 @@ object PlausibilityEngine {
 
     private fun periodSales(input: PlausibilityInput) = input.view.sales.filter {
         (it.type == EntryType.SALE || it.type == EntryType.UDHAAR_GIVEN) && !it.day.isBefore(input.from) && !it.day.isAfter(input.to)
+    }
+
+    /** −8 per replayed note sale in the period (TrustScorer caps the total at −40). */
+    fun replayedNotes(input: PlausibilityInput): List<Flag> {
+        val inPeriod = periodSales(input).map { it.seq }.toSet() +
+            input.view.sales.filter { it.type == EntryType.UDHAAR_REPAID && !it.day.isBefore(input.from) && !it.day.isAfter(input.to) }.map { it.seq }
+        return input.replays.filter { it.seq in inPeriod }.map {
+            Flag(FlagCode.REPLAYED_NOTE, it.seq, 8, "Entry #${it.seq}: the same banknote was already received in entry #${it.firstSeq} within 24 h")
+        }
     }
 
     fun manualHeavy(input: PlausibilityInput): List<Flag> {

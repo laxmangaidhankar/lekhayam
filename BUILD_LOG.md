@@ -108,3 +108,26 @@
   an unanswered confirm card replaced by a new one goes to "Check these".
 - Tests: `:core:test` ✅, `:app:testDebugUnitTest` ✅, `:app:assembleDebug` ✅.
 - **Needs team (real device):** a live multi-signal sale (scale + voice + note/UPI) with readback and undo.
+
+## Phase 8 — notes + serials
+- core `vision/Notes.kt`: `Box` (IoU, ROI→frame mapping), `NoteTracker` (IoU > 0.4, ≥3 hits over ≥400 ms → one
+  `NoteSeen` per track, majority-vote denomination, 1 s expiry, close-up gesture: width ≥ 35 % and still 500 ms → once),
+  `SerialText` (clean, position-aware O/0, I/1, S/5, B/8… fixes, `^[0-9][A-Z]{2}[0-9]{6}$`, adjacent-token join; needs
+  at least one real letter so digit runs such as phone numbers are not accepted).
+- core `plausibility/Replays.kt`: `ReplayDetector` recomputes replays from the **signed ledger** (incoming sales, a
+  serialHash seen within 24 h, voided sales excluded). `PlausibilityEngine` adds `REPLAYED_NOTE` (−8 each, cap −40).
+  `TrustService` passes them in. The app's `serial_seen` table is kept as the fast index for the live notice.
+- Fusion: a later sighting of the same track can carry the serial hash (kept); a late serial for a track of a closed
+  window is ignored instead of opening an empty window. 2 new scenarios (36 total).
+- app: `NoteDetector` → `MediaPipeNoteDetector` (model from `models/vision/inr_notes.tflite`, IMAGE mode, score 0.6,
+  max 6), `FakeNoteDetector` (**demo mode only**, labelled "Demo: simulated note detector", demo-panel buttons),
+  `NoteDetectorProvider` (real model, else fake only in demo mode, else none), `SerialReader` (ImageCapture still →
+  crop +10 % → ML Kit OCR, retries at 90°/270° → HMAC with device salt; raw serial never stored), `NoteHook`
+  (FrameHook on active frames → tracker → SignalBus; close-up → serial → re-send with hash; on-screen notice when the
+  hash was received in the last 24 h), `serial_seen` upsert in `EntryWriter`.
+- `ml/currency/`: `train.py` (Model Maker, COCO or VOC, float + QAT int8 export), `labels.txt`, `requirements.txt`, README.
+- Tests: `NotesTest` (14: IoU, tracker timing/votes/two notes/expiry/close-up, serial normalisation, replay window,
+  void, REPLAYED_NOTE −8 and cap −40, late serial in fusion). `:core:test` ✅, `:app:testDebugUnitTest` ✅, `:app:assembleDebug` ✅.
+- **Needs team:** (1) collect and label note photos, train on Linux/WSL/Colab, push `inr_notes.tflite` + `labels.txt`;
+  (2) organisers: is pre-training allowed (spec §21); (3) real-device check with real notes: serial OCR under stall
+  lighting, and confirm the number-panel pattern on current notes; (4) same note shown twice → REPLAYED_NOTE on the 2nd sale.

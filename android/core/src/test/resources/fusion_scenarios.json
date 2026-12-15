@@ -200,5 +200,18 @@
     {"type": "SceneSnapshot", "tsMs": 200, "dHashHex": "0000000000000000"},
     {"type": "SpeechCue", "tsMs": 300, "cue": "NO"}],
    "tickTo": 30000,
-   "expect": []}
+   "expect": []},
+
+  {"name": "late serial for a note of a closed window opens nothing", "signals": [
+    {"type": "UpiCredit", "tsMs": 0, "paise": 10000},
+    {"type": "NoteSeen", "tsMs": 500, "denom": 100, "trackId": 11},
+    {"type": "NoteSeen", "tsMs": 4000, "denom": 100, "trackId": 11, "serialHash": "ffee"}],
+   "expect": [{"kind": "closed", "case": "UPI_PLUS_NOTES", "amount": 20000}]},
+
+  {"name": "serial hash arriving inside the window is kept", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 50000},
+    {"type": "NoteSeen", "tsMs": 300, "denom": 500, "trackId": 12},
+    {"type": "NoteSeen", "tsMs": 1500, "denom": 500, "trackId": 12, "serialHash": "abcd"},
+    {"type": "SpeechCue", "tsMs": 2000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "SPOKEN_NOTES_CHANGE", "amount": 50000}]}
 ]

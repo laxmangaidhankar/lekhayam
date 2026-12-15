@@ -80,6 +80,13 @@ fun HomeScreen(vm: HomeViewModel = hiltViewModel(), captureControls: @Composable
                     }
                     BigOutlinedButton(stringResource(R.string.simulate_upi, "₹120"), Modifier.weight(1f)) { vm.simulateUpi(12000) }
                 }
+                if (demoMode) {
+                    Pill(stringResource(R.string.demo_note_detector), Saffron)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        BigOutlinedButton(stringResource(R.string.demo_show_note, 100), Modifier.weight(1f)) { vm.simulateNote(100, false) }
+                        BigOutlinedButton(stringResource(R.string.demo_show_closeup, 500), Modifier.weight(1f)) { vm.simulateNote(500, true) }
+                    }
+                }
             }
             Text(stringResource(R.string.recent_entries), style = MaterialTheme.typography.titleMedium)
             if (ui.recent.isEmpty()) Text(stringResource(R.string.no_entries_yet), style = MaterialTheme.typography.bodyLarge)

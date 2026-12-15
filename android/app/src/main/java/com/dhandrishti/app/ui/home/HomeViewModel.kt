@@ -38,6 +38,8 @@ class HomeViewModel @Inject constructor(
     private val coordinator: CaptureCoordinator,
     private val upiSim: UpiSimulator,
     private val unmatchedDao: UnmatchedDao,
+    private val fakeNotes: com.dhandrishti.app.vision.FakeNoteDetector,
+    private val camera: com.dhandrishti.app.capture.CameraHost,
     settings: SettingsRepository,
 ) : ViewModel() {
     val ui: StateFlow<HomeUi> = ledger.entries.map { list: List<LedgerEntry> ->
@@ -73,6 +75,12 @@ class HomeViewModel @Inject constructor(
 
     fun addManual(kind: ManualKind, paise: Long, customerName: String?) = viewModelScope.launch {
         writer.commit(SaleDraft.manual(kind.type, kind.mode, paise, customerName = customerName))
+    }
+
+    /** Demo mode only: the labelled fake detector reports a note; the camera must be running. */
+    fun simulateNote(denom: Int, closeUp: Boolean) {
+        if (!demoMode.value) return
+        fakeNotes.show(denom, closeUp); camera.wake()
     }
 
     fun simulateUpi(paise: Long) = viewModelScope.launch { upiSim.post(paise) }

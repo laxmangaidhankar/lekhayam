@@ -204,6 +204,9 @@ class CaptureCoordinator @Inject constructor(
         _state.update { it.copy(confirm = null, editDraft = c.draft) }
     }
 
+    /** A short on-screen message (no speech), e.g. "this note was already received today". */
+    fun notice(text: String) = _state.update { it.copy(lastMessage = text) }
+
     fun clearEdit() = _state.update { it.copy(editDraft = null) }
 
     /** Commit the pending entry immediately (tap on the chip). */
