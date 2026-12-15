@@ -1,3 +1,70 @@
 <resources>
     <string name="app_name">DhanDrishti</string>
+
+    <!-- Navigation -->
+    <string name="nav_live">Live</string>
+    <string name="nav_ledger">Ledger</string>
+    <string name="nav_passport">Passport</string>
+    <string name="nav_integrity">Integrity</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Modes / types -->
+    <string name="mode_cash">Cash</string>
+    <string name="mode_upi">UPI</string>
+    <string name="mode_udhaar">Udhaar</string>
+    <string name="mode_mixed">Cash + UPI</string>
+    <string name="mode_unknown">Unknown</string>
+    <string name="type_sale">Sale</string>
+    <string name="type_udhaar_given">Udhaar given</string>
+    <string name="type_udhaar_repaid">Udhaar repaid</string>
+    <string name="type_stock">Stock purchase</string>
+    <string name="type_correction">Correction</string>
+    <string name="type_day_open">Day opened</string>
+    <string name="type_day_close">Day closed</string>
+    <string name="type_key_init">Secure key created</string>
+
+    <!-- Home -->
+    <string name="today_sales">Today\'s sales</string>
+    <string name="recent_entries">Recent entries</string>
+    <string name="no_entries_yet">No entries yet. Tap + to add one.</string>
+    <string name="manual_title">Add entry by hand</string>
+    <string name="customer_name">Customer name</string>
+    <string name="save">Save</string>
+
+    <!-- Ledger -->
+    <string name="close">Close</string>
+    <string name="void_entry">Void entry</string>
+    <string name="amount">Amount</string>
+    <string name="mode">Mode</string>
+    <string name="source">Source</string>
+    <string name="confidence">Confidence</string>
+    <string name="ev_scale">Scale</string>
+    <string name="ev_notes">Notes seen</string>
+    <string name="ev_speech">Heard</string>
+    <string name="ev_upi">UPI</string>
+    <string name="ev_llm">On-device AI used</string>
+    <string name="signature">Signature</string>
+    <string name="valid">valid</string>
+    <string name="invalid">invalid</string>
+
+    <!-- Integrity -->
+    <string name="integrity_title">Ledger integrity</string>
+    <string name="integrity_explainer">Every entry is hash-chained and signed by this phone\'s secure hardware key. Changing any entry after it was recorded is detectable (tamper-evident).</string>
+    <string name="verify_chain">Verify chain</string>
+    <string name="chain_valid">Chain valid — %1$d entries checked</string>
+    <string name="chain_broken_at">Chain broken at entry #%1$d</string>
+    <string name="chain_empty">The ledger is empty.</string>
+    <string name="chain_seq_gap">An entry is missing or out of order.</string>
+    <string name="chain_payload_altered">Recorded data altered after capture.</string>
+    <string name="chain_entry_hash">Entry hash does not match its contents.</string>
+    <string name="chain_prev_link">Link to the previous entry is broken.</string>
+    <string name="chain_bad_sig">Signature does not match this phone\'s key.</string>
+    <string name="chain_length">Entries</string>
+    <string name="head_hash">Head hash</string>
+    <string name="key_fp">Key fingerprint</string>
+    <string name="secure_hardware">Secure hardware</string>
+    <string name="tamper_title">Tamper simulator (demo)</string>
+    <string name="tamper_explainer">Edits the newest sale directly in the database, the way an attacker would. Then tap Verify chain.</string>
+    <string name="simulate_edit">Simulate edit attack</string>
+    <string name="restore">Restore</string>
 </resources>

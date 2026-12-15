@@ -1,9 +1,12 @@
 package com.dhandrishti.app.ui.nav
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.res.stringResource
+import com.dhandrishti.app.R
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VerifiedUser
@@ -22,6 +25,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.dhandrishti.app.ui.components.PlaceholderScreen
+import com.dhandrishti.app.ui.home.HomeScreen
+import com.dhandrishti.app.ui.onboarding.OnboardingScreen
+import com.dhandrishti.app.ui.integrity.IntegrityScreen
+import com.dhandrishti.app.ui.ledger.LedgerScreen
 
 object Routes {
     const val ONBOARDING = "onboarding"
@@ -34,14 +41,14 @@ object Routes {
     const val SETTINGS = "settings"
 }
 
-private data class Tab(val route: String, val label: String, val icon: ImageVector)
+private data class Tab(val route: String, @param:StringRes val label: Int, val icon: ImageVector)
 
 private val tabs = listOf(
-    Tab(Routes.HOME, "Live", Icons.Filled.Home),
-    Tab(Routes.LEDGER, "Ledger", Icons.Filled.List),
-    Tab(Routes.PASSPORT, "Passport", Icons.Filled.QrCode),
-    Tab(Routes.INTEGRITY, "Integrity", Icons.Filled.VerifiedUser),
-    Tab(Routes.SETTINGS, "Settings", Icons.Filled.Settings),
+    Tab(Routes.HOME, R.string.nav_live, Icons.Filled.Home),
+    Tab(Routes.LEDGER, R.string.nav_ledger, Icons.AutoMirrored.Filled.List),
+    Tab(Routes.PASSPORT, R.string.nav_passport, Icons.Filled.QrCode),
+    Tab(Routes.INTEGRITY, R.string.nav_integrity, Icons.Filled.VerifiedUser),
+    Tab(Routes.SETTINGS, R.string.nav_settings, Icons.Filled.Settings),
 )
 
 @Composable
@@ -61,21 +68,23 @@ fun AppNav(startOnboarding: Boolean) {
                                 launchSingleTop = true; restoreState = true
                             }
                         },
-                        icon = { Icon(tab.icon, contentDescription = tab.label) },
-                        label = { Text(tab.label) },
+                        icon = { Icon(tab.icon, contentDescription = stringResource(tab.label)) },
+                        label = { Text(stringResource(tab.label)) },
                     )
                 }
             }
         },
     ) { padding ->
         NavHost(nav, startDestination = if (startOnboarding) Routes.ONBOARDING else Routes.HOME, Modifier.padding(padding)) {
-            composable(Routes.ONBOARDING) { PlaceholderScreen("Onboarding") }
-            composable(Routes.HOME) { PlaceholderScreen("Live") }
-            composable(Routes.LEDGER) { PlaceholderScreen("Ledger") }
+            composable(Routes.ONBOARDING) {
+                OnboardingScreen(onDone = { nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } } })
+            }
+            composable(Routes.HOME) { HomeScreen() }
+            composable(Routes.LEDGER) { LedgerScreen() }
             composable(Routes.UDHAAR) { PlaceholderScreen("Udhaar book") }
             composable(Routes.STOCK) { PlaceholderScreen("Stock") }
             composable(Routes.PASSPORT) { PlaceholderScreen("Passport") }
-            composable(Routes.INTEGRITY) { PlaceholderScreen("Integrity") }
+            composable(Routes.INTEGRITY) { IntegrityScreen() }
             composable(Routes.SETTINGS) { PlaceholderScreen("Settings") }
         }
     }

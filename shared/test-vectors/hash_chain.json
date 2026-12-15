@@ -1,0 +1,81 @@
+{
+  "spec": "DhanDrishti_SPEC.md §6.2 — test-only key, never used on a device",
+  "publicKeyRawB64u": "BBAdq1JtZZyDWTH_8kj9zQsAOgOZe44GrvxaZju5RpVb5jEZNUofOAAzwBON4DheJpD4EQeW0O7nV5fO0OmFEaM",
+  "rows": [
+    {
+      "seq": 0,
+      "payload": {
+        "appVersion": "1.0.0",
+        "keyFingerprint": "69ce197b98e7dad249e1bd17be2a502e98e49d8e155c1c9ca99b8f97a00bced6",
+        "securityLevel": "TEE",
+        "tsMs": 1765000000000,
+        "type": "KEY_INIT"
+      },
+      "payloadJson": "{\"appVersion\":\"1.0.0\",\"keyFingerprint\":\"69ce197b98e7dad249e1bd17be2a502e98e49d8e155c1c9ca99b8f97a00bced6\",\"securityLevel\":\"TEE\",\"tsMs\":1765000000000,\"type\":\"KEY_INIT\"}",
+      "payloadHashHex": "b5b8a062b0acd71b0b6647dbe3792c7e95365623748cbd0634e45cd900fb6dbe",
+      "prevHashHex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "entryHashHex": "3510c380498a7300aac2be8f8f468710b353383c0d60f0f531b89a65a7c6164a",
+      "sigB64u": "yRIKP80xxvp7d1oSlVwfMkyVSaulU47UdfELxvv3emz-ODxM_PAElGE9SP_njMlSpgLaQhU-Hn2Hi-MMogUnbQ"
+    },
+    {
+      "seq": 1,
+      "payload": {
+        "amountPaise": 12000,
+        "bootId": "b1-test",
+        "cashPaise": 12000,
+        "confidenceBp": 9000,
+        "evidence": {
+          "llmUsed": false,
+          "notes": [],
+          "scaleGrams": 1500,
+          "speechAmountPaise": 12000,
+          "speechIntent": "CASH"
+        },
+        "items": [],
+        "mode": "CASH",
+        "monoMs": 5000,
+        "source": "AUTO",
+        "tsMs": 1765000100000,
+        "type": "SALE",
+        "upiPaise": 0
+      },
+      "payloadJson": "{\"amountPaise\":12000,\"bootId\":\"b1-test\",\"cashPaise\":12000,\"confidenceBp\":9000,\"evidence\":{\"llmUsed\":false,\"notes\":[],\"scaleGrams\":1500,\"speechAmountPaise\":12000,\"speechIntent\":\"CASH\"},\"items\":[],\"mode\":\"CASH\",\"monoMs\":5000,\"source\":\"AUTO\",\"tsMs\":1765000100000,\"type\":\"SALE\",\"upiPaise\":0}",
+      "payloadHashHex": "d217809bbddf58a8eac0f7d3e87f183d4e0b121b139b04ea740d05e4aebc7902",
+      "prevHashHex": "3510c380498a7300aac2be8f8f468710b353383c0d60f0f531b89a65a7c6164a",
+      "entryHashHex": "9ad7987aff28b42908baaf2e1ca1569efb894da6d13c8c0cc3282de011d630d6",
+      "sigB64u": "4N7sUPICTp0k9LV6mush5VO3AU6eVQLxFEmtzpdgutk7XyymeDUkiMxuVxCfRkhzvzaD4rqfqDvZp193YlG7OA"
+    },
+    {
+      "seq": 2,
+      "payload": {
+        "amountPaise": 8000,
+        "bootId": "b1-test",
+        "cashPaise": 0,
+        "confidenceBp": 9500,
+        "evidence": {
+          "llmUsed": false,
+          "notes": [],
+          "upiAmountPaise": 8000,
+          "upiRefHash": "ab12"
+        },
+        "items": [],
+        "mode": "UPI",
+        "monoMs": 105000,
+        "source": "AUTO",
+        "tsMs": 1765000200000,
+        "type": "SALE",
+        "upiPaise": 8000
+      },
+      "payloadJson": "{\"amountPaise\":8000,\"bootId\":\"b1-test\",\"cashPaise\":0,\"confidenceBp\":9500,\"evidence\":{\"llmUsed\":false,\"notes\":[],\"upiAmountPaise\":8000,\"upiRefHash\":\"ab12\"},\"items\":[],\"mode\":\"UPI\",\"monoMs\":105000,\"source\":\"AUTO\",\"tsMs\":1765000200000,\"type\":\"SALE\",\"upiPaise\":8000}",
+      "payloadHashHex": "9641559dbcc189ab19b78b8944f70e4abc33fda12929df41f1102a912212c722",
+      "prevHashHex": "9ad7987aff28b42908baaf2e1ca1569efb894da6d13c8c0cc3282de011d630d6",
+      "entryHashHex": "73d2227845f4de8148eec59b1ea6873907c1e11cedd008e8c3b01af1e41f1ba3",
+      "sigB64u": "69gVmhNmgqai6vVyclXb8Jw5DqP282dPiDaMKChlyurqUaZFH-UyUviw9Vv5FhgRgNbTxlRnzjzHWCOm9dZ8Gg"
+    }
+  ],
+  "tampered": {
+    "seq": 1,
+    "payloadJson": "{\"amountPaise\":120000,\"bootId\":\"b1-test\",\"cashPaise\":12000,\"confidenceBp\":9000,\"evidence\":{\"llmUsed\":false,\"notes\":[],\"scaleGrams\":1500,\"speechAmountPaise\":12000,\"speechIntent\":\"CASH\"},\"items\":[],\"mode\":\"CASH\",\"monoMs\":5000,\"source\":\"AUTO\",\"tsMs\":1765000100000,\"type\":\"SALE\",\"upiPaise\":0}",
+    "expectedReason": "PAYLOAD_ALTERED"
+  }
+}

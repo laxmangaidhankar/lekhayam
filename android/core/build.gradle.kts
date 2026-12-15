@@ -24,6 +24,7 @@ dependencies {
 
 tasks.test {
     // Cross-language golden vectors shared with web/ (Vitest).
+    systemProperty("dd.regenVectors", providers.gradleProperty("regenVectors").getOrElse("false"))
     systemProperty("dd.vectors", rootProject.projectDir.resolve("../shared/test-vectors").absolutePath)
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }

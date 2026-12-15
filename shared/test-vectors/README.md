@@ -9,5 +9,5 @@ They pin the byte-exact signed/hashed formats of spec §6 and §11.
 | `hash_chain.json` | payloadHash / entryHash for a 3-entry chain |
 | `passport_sig.json` | A `DD1.` passport QR string signed with a fixed **test-only** P-256 key |
 
-Never edit these by hand. Regenerate with `.\gradlew.bat :core:test -Ddd.regenVectors=true`
+Never edit these by hand. Regenerate with `.\gradlew.bat :core:test -PregenVectors=true`
 only when a format change has been agreed, then make sure both sides still pass.

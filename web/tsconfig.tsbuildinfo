@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/brand.test.ts","./src/brand.ts","./src/main.tsx","./vite.config.ts"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/brand.ts","./src/main.tsx","./src/lib/bytes.ts","./src/lib/canonicaljson.ts","./src/lib/chain.ts","./src/lib/vectors.test.ts","./vite.config.ts"],"version":"5.9.3"}

@@ -14,3 +14,15 @@
 - Note: on Windows, run Vitest from a `C:\…` path (upper-case drive). A lower-case `c:` cwd makes Vitest load twice
   and fail with "failed to find the current suite".
 - Needs team: install the APK on a phone to confirm it launches.
+
+## Phase 2 — Trust core
+- core: `CanonicalJson` (spec §6.1), `HashChain` + `ChainVerifier` (spec §6.2), DER↔P1363, P-256 verify, `Hex`/`B64u`/`Hmac`,
+  all payload types (spec §5.2), `LedgerView` (applies VOID/AMEND corrections, day totals, udhaar balances), `Money` (paise only).
+- Golden vectors generated in `shared/test-vectors/` (`canonical_json.json`, `hash_chain.json`). Kotlin passes them and the
+  independent TS implementation (`web/src/lib/canonicalJson.ts`, `chain.ts`) passes them too.
+- app: `KeystoreSigner` (StrongBox → TEE fallback, attestation challenge, retries without attestation if a device rejects it),
+  `LedgerRepository` (Mutex + Room transaction, KEY_INIT at seq 0), `EntryWriter` (corrections are new entries),
+  `TamperSimulator` (raw SQL, debug/demo only, Restore survives restarts), Home with the "+" manual keypad, Ledger (by day,
+  entry detail with per-entry signature check, Void), Integrity (Verify chain, stats, simulator).
+- Tests: core 24 ✅, web 14 ✅, assembleDebug ✅. Instrumented tests written (`TrustLayerInstrumentedTest`), not run yet: no device connected.
+- Needs team: run `.\gradlew.bat :app:connectedDebugAndroidTest` with a phone attached.
