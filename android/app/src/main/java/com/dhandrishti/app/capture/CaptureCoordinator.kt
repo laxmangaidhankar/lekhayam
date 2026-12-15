@@ -18,6 +18,9 @@ import com.dhandrishti.core.fusion.Resolution
 import com.dhandrishti.core.fusion.SaleDraft
 import com.dhandrishti.core.fusion.Signal
 import com.dhandrishti.core.fusion.SpeechCue
+import com.dhandrishti.core.fusion.NoteSeen
+import com.dhandrishti.core.fusion.SpeechAmount
+import com.dhandrishti.core.fusion.UpiCredit
 import com.dhandrishti.core.model.CaptureSource
 import com.dhandrishti.core.model.Lang
 import com.dhandrishti.core.speech.Phrases
@@ -145,7 +148,14 @@ class CaptureCoordinator @Inject constructor(
         }
     }
 
-    private fun pending(draft: SaleDraft) {
+    private suspend fun pending(draft: SaleDraft) {
+        // A new sale arrived while the previous one was still in its undo window: commit the previous one now
+        // (it would have committed anyway) instead of dropping it.
+        _state.value.pending?.let { prev ->
+            pendingJob?.cancel()
+            _state.update { it.copy(pending = null) }
+            commit(prev.draft)
+        }
         val text = Phrases.recorded(draft.amountPaise, draft.type, draft.mode, lang)
         val p = PendingUi(UUID.randomUUID().toString(), draft, System.currentTimeMillis() + UNDO_MS, text)
         _state.update { it.copy(pending = p, lastMessage = text) }
@@ -160,7 +170,12 @@ class CaptureCoordinator @Inject constructor(
         }
     }
 
-    private fun confirm(draft: SaleDraft) {
+    private suspend fun confirm(draft: SaleDraft) {
+        // An unanswered confirm card is not lost: it goes to "Check these".
+        _state.value.confirm?.let { prev ->
+            _state.update { it.copy(confirm = null) }
+            logDraftUnmatched(prev.draft, "not confirmed")
+        }
         val q = Phrases.confirm(draft.amountPaise, draft.type, draft.mode, lang)
         _state.update { it.copy(confirm = ConfirmUi(UUID.randomUUID().toString(), draft, q, System.currentTimeMillis() + LISTEN_MS)) }
         say(q)
@@ -205,6 +220,15 @@ class CaptureCoordinator @Inject constructor(
             .onFailure { Log.e(TAG, "commit failed", it) }
         lastTranscript = null
         perf.record("ledger_write", (System.nanoTime() - t0) / 1_000_000)
+    }
+
+    private suspend fun logDraftUnmatched(d: SaleDraft, reason: String) {
+        val signals = buildList<Signal> {
+            d.evidence.upiAmountPaise?.let { add(UpiCredit(0, it)) }
+            d.evidence.notes.forEachIndexed { i, n -> add(NoteSeen(0, n.denom, i.toLong())) }
+            add(SpeechAmount(0, d.amountPaise))
+        }
+        logUnmatched(signals, reason)
     }
 
     private suspend fun logUnmatched(signals: List<Signal>, reason: String) {

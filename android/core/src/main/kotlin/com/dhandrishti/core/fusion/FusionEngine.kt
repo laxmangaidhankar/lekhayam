@@ -117,7 +117,7 @@ class FusionEngine(
             val r: R = when {
                 spoken != null && intent == Intent.UDHAAR -> {
                     val hasCustomer = spokenSig.customerId != null || spokenSig.customerName != null
-                    R(EntryType.UDHAAR_GIVEN, PaymentMode.UDHAAR, spoken, 0, 0, if (hasCustomer) 8000 else 7400, FusionCase.UDHAAR)
+                    R(EntryType.UDHAAR_GIVEN, PaymentMode.UDHAAR, spoken, 0, 0, 8000, FusionCase.UDHAAR)
                 }
                 spoken != null && intent == Intent.REPAID ->
                     if (upi > 0) R(EntryType.UDHAAR_REPAID, PaymentMode.UPI, spoken, 0, spoken, 8000, FusionCase.REPAID)
@@ -151,6 +151,9 @@ class FusionEngine(
             }
             if (own.isNotEmpty()) bp = (bp * 7 + own.average().toInt() * 3) / 10
             bp = bp.coerceIn(0, 10000)
+            // §8.2: udhaar needs a customer; without one it must be confirmed, never auto-committed.
+            if (r.type == EntryType.UDHAAR_GIVEN && spokenSig?.customerId == null && spokenSig?.customerName == null)
+                bp = minOf(bp, CommitPolicy.AUTO_BP - 1)
 
             val evidence = Evidence(
                 scaleGrams = grams,

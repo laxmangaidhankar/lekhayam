@@ -119,4 +119,10 @@
     <string name="measure_baseline">Measure still background (keep hands away 4 s)</string>
     <string name="baseline_running">Measuring… keep still</string>
     <string name="motion_threshold">Motion threshold: %1$d</string>
+    <!-- Check these -->
+    <string name="check_these">Check these (%1$d)</string>
+    <string name="check_these_help">The app saw or heard something but was not sure enough to record it. Add it yourself or mark it as not a sale.</string>
+    <string name="add_as_entry">Add as entry</string>
+    <string name="not_a_sale">Not a sale</string>
+    <string name="show_all">Show all</string>
 </resources>

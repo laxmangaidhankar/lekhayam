@@ -11,6 +11,7 @@ import com.dhandrishti.app.data.EntryWriter
 import com.dhandrishti.app.data.LedgerEntry
 import com.dhandrishti.app.data.LedgerRepository
 import com.dhandrishti.app.data.SettingsRepository
+import com.dhandrishti.app.data.db.UnmatchedDao
 import com.dhandrishti.app.upi.UpiSimulator
 import com.dhandrishti.core.fusion.SaleDraft
 import com.dhandrishti.core.ledger.DayTotals
@@ -36,6 +37,7 @@ class HomeViewModel @Inject constructor(
     private val writer: EntryWriter,
     private val coordinator: CaptureCoordinator,
     private val upiSim: UpiSimulator,
+    private val unmatchedDao: UnmatchedDao,
     settings: SettingsRepository,
 ) : ViewModel() {
     val ui: StateFlow<HomeUi> = ledger.entries.map { list: List<LedgerEntry> ->
@@ -44,6 +46,17 @@ class HomeViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUi())
 
     val live: StateFlow<LiveState> = coordinator.state
+
+    val unmatched: StateFlow<List<UnmatchedUi>> = unmatchedDao.observeOpen().map { l -> l.map(UnmatchedMapper::map) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** "Add as entry": a MANUAL entry (counted by plausibility), then the row leaves the list. */
+    fun convertUnmatched(id: Long, kind: ManualKind, paise: Long, customerName: String?) = viewModelScope.launch {
+        writer.commit(SaleDraft.manual(kind.type, kind.mode, paise, customerName = customerName))
+        unmatchedDao.markResolved(id)
+    }
+
+    fun dismissUnmatched(id: Long) = viewModelScope.launch { unmatchedDao.markResolved(id) }
     val demoTools: StateFlow<Boolean> = settings.settings.map { BuildConfig.DEBUG || it.demoMode }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BuildConfig.DEBUG)
     val demoMode: StateFlow<Boolean> = settings.settings.map { it.demoMode }

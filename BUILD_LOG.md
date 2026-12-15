@@ -93,3 +93,18 @@
 - Tests: `:core:test` ✅, `:app:testDebugUnitTest` ✅, `:app:assembleDebug` ✅.
 - **Needs team (real device):** calibrate on the stall stand; check the scale is read within ~1 s of settling on the
   team's actual scale (LCD and LED); check the idle CPU use with the service running (target: 1 fps idle analysis).
+
+## Phase 7 — full fusion
+- `core/src/test/resources/fusion_scenarios.json`: **34 table-driven scenarios** (UPI only / summed / vs. spoken, change-giving,
+  duplicate track, inconsistent notes, spoken-only → confirm or LLM, UPI intent without notification, self-correction,
+  notes-only incl. weak detections → unmatched, weight-only with/without price list, ±35 % estimate penalty, udhaar with/without
+  customer, repaid cash/UPI, UPI+cash with/without spoken total, second window after UPI grace, cancel, 15 s timeout,
+  scale-zero + 3 s still, motion keeps window open, scene-hash evidence, YES/NO/motion open nothing).
+  `FusionScenarioTest` runs them with a 250 ms tick and also checks the commit action and `cash + upi = amount`. All ✅.
+- Fix: udhaar without a customer could reach 7580 bp and auto-commit; §8.2 says confirm. It is now capped at 7499 bp.
+- App: "Check these" card on Live (unmatched windows; summary of what was seen/heard without names or transcripts; "Add as
+  entry" opens the keypad prefilled with the rules' best guess and writes a MANUAL entry; "Not a sale" marks it resolved).
+- Coordinator fixes: a second sale arriving during the 5 s undo window now commits the first one instead of dropping it;
+  an unanswered confirm card replaced by a new one goes to "Check these".
+- Tests: `:core:test` ✅, `:app:testDebugUnitTest` ✅, `:app:assembleDebug` ✅.
+- **Needs team (real device):** a live multi-signal sale (scale + voice + note/UPI) with readback and undo.

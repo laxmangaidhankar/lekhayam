@@ -56,6 +56,8 @@ fun HomeScreen(vm: HomeViewModel = hiltViewModel(), captureControls: @Composable
     val demoMode by vm.demoMode.collectAsStateWithLifecycle()
     val listenerOn by vm.listenerEnabled.collectAsStateWithLifecycle()
     var showManual by remember { mutableStateOf(false) }
+    val unmatched by vm.unmatched.collectAsStateWithLifecycle()
+    var converting by remember { mutableStateOf<UnmatchedUi?>(null) }
     val ctx = LocalContext.current
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LifecycleResumeEffect(Unit) { vm.refreshPermissions(); onPauseOrDispose {} }
@@ -66,6 +68,7 @@ fun HomeScreen(vm: HomeViewModel = hiltViewModel(), captureControls: @Composable
             captureControls()
             live.pending?.let { PendingCard(it, vm::undo, vm::commitNow) }
             live.confirm?.let { ConfirmCard(it, vm::accept, vm::reject) }
+            CheckTheseCard(unmatched, onConvert = { converting = it }, onDismiss = { vm.dismissUnmatched(it.id) })
             TodayCard(ui.today)
             if (!listenerOn) NotificationAccessCard { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
             if (demoTools) SectionCard {
@@ -85,6 +88,11 @@ fun HomeScreen(vm: HomeViewModel = hiltViewModel(), captureControls: @Composable
         }
         FloatingActionButton(onClick = { showManual = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp).size(72.dp)) {
             Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.manual_title), Modifier.size(40.dp))
+        }
+    }
+    converting?.let { u ->
+        ManualEntrySheet(initialPaise = u.hintPaise, onDismiss = { converting = null }) { kind, paise, customer ->
+            vm.convertUnmatched(u.id, kind, paise, customer); converting = null
         }
     }
     if (showManual) ManualEntrySheet(onDismiss = { showManual = false }) { kind, paise, customer ->

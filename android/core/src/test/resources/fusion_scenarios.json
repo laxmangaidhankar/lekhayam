@@ -1,0 +1,204 @@
+[
+  {"name": "upi only", "signals": [
+    {"type": "UpiCredit", "tsMs": 0, "paise": 12000, "pkg": "com.phonepe.app"}],
+   "expect": [{"kind": "closed", "reason": "UPI_GRACE", "case": "UPI_ONLY", "entry": "SALE", "mode": "UPI", "amount": 12000, "upi": 12000, "action": "PENDING_COMMIT"}]},
+
+  {"name": "upi with weight on scale", "signals": [
+    {"type": "ScaleStable", "tsMs": 0, "grams": 500},
+    {"type": "UpiCredit", "tsMs": 3000, "paise": 2000}],
+   "expect": [{"kind": "closed", "reason": "UPI_GRACE", "case": "UPI_ONLY", "amount": 2000, "action": "PENDING_COMMIT"}]},
+
+  {"name": "upi wins over a different spoken amount", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 10000},
+    {"type": "UpiCredit", "tsMs": 1000, "paise": 12000}],
+   "expect": [{"kind": "closed", "case": "UPI_ONLY", "amount": 12000, "mode": "UPI", "action": "PENDING_COMMIT"}]},
+
+  {"name": "two upi credits in one grace window are summed", "signals": [
+    {"type": "UpiCredit", "tsMs": 0, "paise": 5000},
+    {"type": "UpiCredit", "tsMs": 800, "paise": 7000}],
+   "expect": [{"kind": "closed", "case": "UPI_ONLY", "amount": 12000}]},
+
+  {"name": "spoken equals notes exactly", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 12000, "intent": "CASH"},
+    {"type": "NoteSeen", "tsMs": 500, "denom": 100, "trackId": 1},
+    {"type": "NoteSeen", "tsMs": 700, "denom": 20, "trackId": 2},
+    {"type": "SpeechCue", "tsMs": 2000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "reason": "DONE_CUE", "case": "SPOKEN_NOTES_CHANGE", "entry": "SALE", "mode": "CASH", "amount": 12000, "cash": 12000, "action": "PENDING_COMMIT"}]},
+
+  {"name": "change given: 200 note for 120 sale", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 12000},
+    {"type": "NoteSeen", "tsMs": 400, "denom": 200, "trackId": 7},
+    {"type": "SpeechCue", "tsMs": 1500, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "SPOKEN_NOTES_CHANGE", "amount": 12000, "action": "PENDING_COMMIT"}]},
+
+  {"name": "change given: two 100 notes for 150 sale", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 15000},
+    {"type": "NoteSeen", "tsMs": 300, "denom": 100, "trackId": 1},
+    {"type": "NoteSeen", "tsMs": 600, "denom": 100, "trackId": 2},
+    {"type": "SpeechCue", "tsMs": 1500, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "SPOKEN_NOTES_CHANGE", "amount": 15000, "action": "PENDING_COMMIT"}]},
+
+  {"name": "same note tracked twice counts once", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 10000},
+    {"type": "NoteSeen", "tsMs": 300, "denom": 100, "trackId": 4},
+    {"type": "NoteSeen", "tsMs": 600, "denom": 100, "trackId": 4},
+    {"type": "SpeechCue", "tsMs": 1500, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "SPOKEN_NOTES_CHANGE", "amount": 10000}]},
+
+  {"name": "notes short of spoken amount", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 15000},
+    {"type": "NoteSeen", "tsMs": 300, "denom": 100, "trackId": 1},
+    {"type": "SpeechCue", "tsMs": 1500, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "SPOKEN_NOTES_INCONSISTENT", "amount": 15000, "action": "CONFIRM"}]},
+
+  {"name": "notes far above spoken amount (too much change)", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 5000},
+    {"type": "NoteSeen", "tsMs": 300, "denom": 100, "trackId": 1},
+    {"type": "NoteSeen", "tsMs": 500, "denom": 100, "trackId": 2},
+    {"type": "SpeechCue", "tsMs": 1500, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "SPOKEN_NOTES_INCONSISTENT", "amount": 5000, "action": "CONFIRM"}]},
+
+  {"name": "spoken only goes to confirm", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 8000},
+    {"type": "SpeechCue", "tsMs": 1000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "SPOKEN_ONLY", "mode": "CASH", "amount": 8000, "action": "CONFIRM"}]},
+
+  {"name": "spoken only goes to LLM when available", "llm": true, "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 8000},
+    {"type": "SpeechCue", "tsMs": 1000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "SPOKEN_ONLY", "action": "ASK_LLM"}]},
+
+  {"name": "spoken 'on phonepe' without notification", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 9000, "intent": "UPI"},
+    {"type": "SpeechCue", "tsMs": 1000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "SPOKEN_ONLY", "mode": "UPI", "upi": 9000, "action": "CONFIRM"}]},
+
+  {"name": "last spoken amount wins (self-correction)", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 10000},
+    {"type": "SpeechAmount", "tsMs": 1500, "paise": 12000},
+    {"type": "NoteSeen", "tsMs": 2000, "denom": 100, "trackId": 1},
+    {"type": "NoteSeen", "tsMs": 2100, "denom": 20, "trackId": 2},
+    {"type": "SpeechCue", "tsMs": 3000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "SPOKEN_NOTES_CHANGE", "amount": 12000}]},
+
+  {"name": "notes only", "signals": [
+    {"type": "NoteSeen", "tsMs": 0, "denom": 50, "trackId": 1},
+    {"type": "SpeechCue", "tsMs": 1000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "NOTES_ONLY", "amount": 5000, "action": "CONFIRM"}]},
+
+  {"name": "notes only, weak detections go to unmatched", "signals": [
+    {"type": "NoteSeen", "tsMs": 0, "denom": 50, "trackId": 1, "confBp": 3000},
+    {"type": "SpeechCue", "tsMs": 1000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "NOTES_ONLY", "action": "UNMATCHED"}]},
+
+  {"name": "weight only with price list", "rates": {"TOMATO": 4000}, "signals": [
+    {"type": "SpeechItem", "tsMs": 0, "itemCode": "TOMATO"},
+    {"type": "ScaleStable", "tsMs": 500, "grams": 500},
+    {"type": "SpeechCue", "tsMs": 2000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "WEIGHT_ONLY", "amount": 2000, "grams": 500}]},
+
+  {"name": "weight only without price list is unmatched", "signals": [
+    {"type": "ScaleStable", "tsMs": 0, "grams": 750},
+    {"type": "SpeechCue", "tsMs": 2000, "cue": "DONE"}],
+   "expect": [{"kind": "unmatched"}]},
+
+  {"name": "spoken far from weight estimate is penalised", "rates": {"TOMATO": 4000}, "signals": [
+    {"type": "ScaleStable", "tsMs": 0, "grams": 500},
+    {"type": "SpeechAmount", "tsMs": 500, "paise": 30000, "itemCode": "TOMATO"},
+    {"type": "SpeechCue", "tsMs": 1500, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "SPOKEN_ONLY", "amount": 30000, "maxBp": 6100, "action": "CONFIRM"}]},
+
+  {"name": "spoken close to weight estimate is not penalised", "rates": {"TOMATO": 4000}, "signals": [
+    {"type": "ScaleStable", "tsMs": 0, "grams": 500},
+    {"type": "SpeechAmount", "tsMs": 500, "paise": 2000, "itemCode": "TOMATO"},
+    {"type": "SpeechCue", "tsMs": 1500, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "SPOKEN_ONLY", "amount": 2000, "minBp": 7000, "grams": 500}]},
+
+  {"name": "udhaar with customer name", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 20000, "intent": "UDHAAR", "customerName": "Sham"},
+    {"type": "SpeechCue", "tsMs": 1000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "UDHAAR", "entry": "UDHAAR_GIVEN", "mode": "UDHAAR", "amount": 20000, "customer": "Sham", "action": "PENDING_COMMIT"}]},
+
+  {"name": "udhaar without a customer must be confirmed", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 20000, "intent": "UDHAAR"},
+    {"type": "SpeechCue", "tsMs": 1000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "UDHAAR", "entry": "UDHAAR_GIVEN", "action": "CONFIRM"}]},
+
+  {"name": "udhaar wins over notes on the counter", "signals": [
+    {"type": "NoteSeen", "tsMs": 0, "denom": 100, "trackId": 1},
+    {"type": "SpeechAmount", "tsMs": 400, "paise": 30000, "intent": "UDHAAR", "customerId": "c_12"},
+    {"type": "SpeechCue", "tsMs": 1000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "UDHAAR", "amount": 30000}]},
+
+  {"name": "udhaar repaid in cash", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 10000, "intent": "REPAID", "customerName": "Rekha"},
+    {"type": "SpeechCue", "tsMs": 1000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "case": "REPAID", "entry": "UDHAAR_REPAID", "mode": "CASH", "cash": 10000, "action": "PENDING_COMMIT"}]},
+
+  {"name": "udhaar repaid on UPI", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 10000, "intent": "REPAID", "customerName": "Rekha"},
+    {"type": "UpiCredit", "tsMs": 500, "paise": 10000, "payerName": "REKHA P"}],
+   "expect": [{"kind": "closed", "reason": "UPI_GRACE", "case": "REPAID", "mode": "UPI", "upi": 10000}]},
+
+  {"name": "upi + cash notes, no speech", "signals": [
+    {"type": "UpiCredit", "tsMs": 0, "paise": 10000},
+    {"type": "NoteSeen", "tsMs": 800, "denom": 50, "trackId": 3}],
+   "expect": [{"kind": "closed", "case": "UPI_PLUS_NOTES", "mode": "MIXED", "amount": 15000, "cash": 5000, "upi": 10000, "action": "PENDING_COMMIT"}]},
+
+  {"name": "upi + cash with spoken total", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 20000},
+    {"type": "NoteSeen", "tsMs": 300, "denom": 100, "trackId": 3},
+    {"type": "UpiCredit", "tsMs": 1000, "paise": 10000}],
+   "expect": [{"kind": "closed", "case": "UPI_PLUS_NOTES", "mode": "MIXED", "amount": 20000, "cash": 10000, "upi": 10000}]},
+
+  {"name": "note after upi grace opens a second window", "signals": [
+    {"type": "UpiCredit", "tsMs": 0, "paise": 10000},
+    {"type": "NoteSeen", "tsMs": 2000, "denom": 50, "trackId": 9},
+    {"type": "SpeechCue", "tsMs": 3000, "cue": "DONE"}],
+   "expect": [
+     {"kind": "closed", "case": "UPI_ONLY", "amount": 10000},
+     {"kind": "closed", "case": "NOTES_ONLY", "amount": 5000}]},
+
+  {"name": "cancel discards the window", "signals": [
+    {"type": "SpeechAmount", "tsMs": 0, "paise": 12000},
+    {"type": "SpeechCue", "tsMs": 800, "cue": "CANCEL"}],
+   "expect": [{"kind": "cancelled"}]},
+
+  {"name": "max window timeout", "signals": [
+    {"type": "SpeechAmount", "tsMs": 1000, "paise": 6000},
+    {"type": "MotionChange", "tsMs": 1200, "active": true}],
+   "tickTo": 20000,
+   "expect": [{"kind": "closed", "reason": "MAX_WINDOW", "atMs": 16000, "case": "SPOKEN_ONLY"}]},
+
+  {"name": "scale back to zero and still for 3 s closes", "signals": [
+    {"type": "ScaleStable", "tsMs": 0, "grams": 500},
+    {"type": "SpeechAmount", "tsMs": 500, "paise": 6000},
+    {"type": "MotionChange", "tsMs": 600, "active": true},
+    {"type": "ScaleZero", "tsMs": 2000},
+    {"type": "MotionChange", "tsMs": 2500, "active": false}],
+   "tickTo": 9000,
+   "expect": [{"kind": "closed", "reason": "SCALE_ZERO", "minAtMs": 5500, "maxAtMs": 5750, "case": "SPOKEN_ONLY"}]},
+
+  {"name": "scale at zero but hands still moving keeps it open", "signals": [
+    {"type": "ScaleStable", "tsMs": 0, "grams": 500},
+    {"type": "MotionChange", "tsMs": 100, "active": true},
+    {"type": "SpeechAmount", "tsMs": 500, "paise": 6000},
+    {"type": "ScaleZero", "tsMs": 2000}],
+   "tickTo": 20000,
+   "expect": [{"kind": "closed", "reason": "MAX_WINDOW"}]},
+
+  {"name": "scene snapshot is attached as evidence", "signals": [
+    {"type": "NoteSeen", "tsMs": 0, "denom": 100, "trackId": 1},
+    {"type": "SpeechAmount", "tsMs": 300, "paise": 10000},
+    {"type": "SceneSnapshot", "tsMs": 900, "dHashHex": "a1b2c3d4e5f60718"},
+    {"type": "SpeechCue", "tsMs": 1000, "cue": "DONE"}],
+   "expect": [{"kind": "closed", "sceneHash": "a1b2c3d4e5f60718"}]},
+
+  {"name": "yes/no cues and motion alone open nothing", "signals": [
+    {"type": "SpeechCue", "tsMs": 0, "cue": "YES"},
+    {"type": "MotionChange", "tsMs": 100, "active": true},
+    {"type": "SceneSnapshot", "tsMs": 200, "dHashHex": "0000000000000000"},
+    {"type": "SpeechCue", "tsMs": 300, "cue": "NO"}],
+   "tickTo": 30000,
+   "expect": []}
+]
