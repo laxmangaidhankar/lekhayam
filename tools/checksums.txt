@@ -1,0 +1,13 @@
+# Model files expected under /sdcard/Android/data/com.dhandrishti.app/files/models/
+# Format: <sha256 or -> <relative path> <download url or ->
+# "-" as sha256 means "not pinned yet": the app shows the file as present but unverified.
+# After downloading, run tools/fetch_models.ps1 -PrintHashes and paste the hashes here.
+-  asr/silero_vad.onnx         https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
+-  asr/mr/model.int8.onnx      -
+-  asr/mr/tokens.txt           -
+-  asr/hi/model.int8.onnx      -
+-  asr/hi/tokens.txt           -
+-  vision/inr_notes.tflite     -
+-  vision/labels.txt           -
+-  vision/sevenseg.tflite      -
+-  llm/gemma.litertlm          -

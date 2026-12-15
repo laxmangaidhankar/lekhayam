@@ -30,3 +30,15 @@ Versions match `android/gradle/libs.versions.toml` and `web/package.json`.
 | @peculiar/x509 | 3.1.0 | MIT |
 | asn1js | 4.1.0 | BSD-3-Clause |
 | Firebase JS SDK | 13.5.1 | Apache-2.0 |
+
+## Native / AAR
+| Library | Version | Licence | Source |
+|---|---|---|---|
+| sherpa-onnx (Android AAR, includes ONNX Runtime) | 2.0.4 | Apache-2.0 (ONNX Runtime: MIT) | github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4 |
+
+## Models (not bundled; pushed to the phone)
+| Model | File | Licence | Source |
+|---|---|---|---|
+| Silero VAD | `asr/silero_vad.onnx` | MIT | github.com/snakers4/silero-vad via sherpa-onnx `asr-models` release |
+| IndicConformer Marathi (AI4Bharat) | `asr/mr/*` | MIT (verify on model card) | huggingface.co/ai4bharat — sherpa export, see `ml/asr/README.md` |
+| Hindi ASR (optional) | `asr/hi/*` | check model card | see `ml/asr/README.md` |

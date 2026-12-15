@@ -23,6 +23,7 @@ android {
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
 
     buildTypes {
@@ -51,8 +52,32 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// sherpa-onnx Android AAR (VAD + offline ASR) from GitHub releases; fetched by tools/fetch_models.ps1 (not committed).
+val sherpaVersion = "2.0.4"
+val sherpaAar = file("libs/sherpa-onnx-$sherpaVersion.aar")
+if (!sherpaAar.exists()) {
+    throw GradleException("Missing ${sherpaAar.path}. Run: powershell -File ..\\tools\\fetch_models.ps1 -SherpaOnly")
+}
+
+// tools/checksums.txt → assets/models/checksums.txt, read by ModelManager.
+abstract class CopyChecksums : DefaultTask() {
+    @get:InputFile abstract val source: RegularFileProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+    @TaskAction fun run() {
+        val dir = outputDir.get().asFile.resolve("models").apply { mkdirs() }
+        source.get().asFile.copyTo(dir.resolve("checksums.txt"), overwrite = true)
+    }
+}
+val copyChecksums = tasks.register<CopyChecksums>("copyModelChecksums") {
+    source.set(rootProject.layout.projectDirectory.file("../tools/checksums.txt"))
+}
+androidComponents {
+    onVariants { variant -> variant.sources.assets?.addGeneratedSourceDirectory(copyChecksums, CopyChecksums::outputDir) }
+}
+
 dependencies {
     implementation(project(":core"))
+    implementation(files(sherpaAar))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

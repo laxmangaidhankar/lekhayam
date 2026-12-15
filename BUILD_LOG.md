@@ -59,3 +59,21 @@
 - Tests: core UPI parser (10 cases) + dedupe + fusion UPI path ✅; assembleDebug ✅.
 - Needs team: on a real phone, receive a small UPI payment in PhonePe/GPay/Paytm and check that the entry appears; adjust the package list
   (Settings) or the regexes if a wording differs (spec §21.4).
+
+## Phase 5 — Speech
+- core: `NumberWords` (hand-written mr/hi tables 0–100 with spelling variants, checked for completeness by a test; English words),
+  `TextNorm` (Devanagari digits, nukta, chandrabindu, short/long vowels, ण/ळ/ऱ folding, applied to both tables and transcripts),
+  `SpeechParser` (hundreds incl. fused Marathi "एकशेवीस"/"दीडशे", thousands, दीड/डेढ़/अडीच/ढाई, साडे/साढ़े/सव्वा/पावणे/पौने,
+  digits with ₹/रु/rs, ranges → last number, quantities before किलो/ग्राम are skipped, keyword phrases are consumed so "लिख **दो**"
+  is not read as 2, customer name from "Xला/Xना/X को/from X" with a stop list, price-list item, YES/NO only in short utterances).
+- `core/src/test/resources/speech_cases.json`: 73 Marathi + 67 Hindi + 7 English utterances, all ✅ (147).
+- app: `AsrEngine` (+ `NoopAsrEngine`), `SherpaAsrEngine` (NeMo-CTC or transducer layout, int8 preferred), `AudioPipeline`
+  (AudioRecord 16 kHz VOICE_RECOGNITION → Silero VAD 0.3–8 s → ASR → parser → SignalBus; mic input ignored while TTS speaks;
+  transcript only in local_notes), `CaptureService` (foreground, camera|microphone, "Pause" action), `ModelManager`
+  (presence + SHA-256 from `tools/checksums.txt`, copied into assets by a Gradle task), Home capture controls,
+  and a labelled demo tool "Type what was said", which runs the real parser on typed text.
+- sherpa-onnx **2.0.4** AAR (Apache-2.0) in `android/app/libs/` (git-ignored, ~58 MB). `tools/fetch_models.ps1 -SherpaOnly` downloads it;
+  Gradle stops with that instruction if it is missing. ABIs limited to arm64-v8a + x86_64.
+- `tools/fetch_models.ps1`, `tools/push_models.ps1`, `ml/asr/README.md` written.
+- **Needs team:** a sherpa-compatible Marathi ASR model (IndicConformer export, see `ml/asr/README.md`) in `models/asr/mr/`;
+  then on a phone say "एकशे वीस झाले" and "शामला उधार पन्नास लिहून ठेव". Until then the speech path can be tested with the typed-utterance tool.

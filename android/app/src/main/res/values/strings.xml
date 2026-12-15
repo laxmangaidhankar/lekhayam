@@ -90,9 +90,22 @@
     <string name="yes">Yes</string>
     <string name="no_edit">No, edit</string>
     <string name="upi_access_title">Allow UPI notification reading</string>
-    <string name="upi_access_reason">To record UPI payments automatically, allow DhanDrishti to read notifications. Only "money received" messages from UPI apps are used; nothing leaves the phone.</string>
+    <string name="upi_access_reason">To record UPI payments automatically, allow this app to read notifications. Only "money received" messages from UPI apps are used; nothing leaves the phone.</string>
     <string name="open_settings">Open settings</string>
     <string name="demo_tools">Demo tools</string>
     <string name="simulate_upi">Simulate UPI %1$s</string>
     <string name="demo_mode_on">DEMO MODE — simulated signals</string>
+
+    <!-- Capture -->
+    <string name="capture_channel">Live capture</string>
+    <string name="capture_notification">%1$s — हिशोब चालू आहे</string>
+    <string name="pause">Pause</string>
+    <string name="listening">● Listening</string>
+    <string name="paused">Paused</string>
+    <string name="start_capture">Start live capture</string>
+    <string name="stop_capture">Pause capture</string>
+    <string name="heard">Heard: %1$s</string>
+    <string name="asr_model_missing">Speech model not installed — see Settings → Models. Manual entry and UPI still work.</string>
+    <string name="type_utterance">Type what was said (tests the parser)</string>
+    <string name="send">Send</string>
 </resources>
