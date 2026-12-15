@@ -1,0 +1,32 @@
+# Third-party software, models and data
+
+Every library, model, dataset and certificate used by the project, with its licence and source.
+Versions match `android/gradle/libs.versions.toml` and `web/package.json`.
+
+## Android libraries
+| Library | Version | Licence | Source |
+|---|---|---|---|
+| Android Gradle Plugin | 9.5.3 | Apache-2.0 | google() maven |
+| Kotlin (KGP, stdlib) | 2.4.0 | Apache-2.0 | kotlinlang.org |
+| KSP | 2.3.15 | Apache-2.0 | github.com/google/ksp |
+| AndroidX Core, Activity, Lifecycle, Navigation, Room, DataStore, WorkManager, CameraX, Hilt-AndroidX | see catalog | Apache-2.0 | developer.android.com/jetpack |
+| Jetpack Compose (BOM 2026.12.00), Material 3 | BOM | Apache-2.0 | developer.android.com/jetpack/compose |
+| Dagger Hilt | 2.61 | Apache-2.0 | github.com/google/dagger |
+| kotlinx.serialization | 1.13.0 | Apache-2.0 | github.com/Kotlin/kotlinx.serialization |
+| kotlinx.coroutines | 1.11.0 | Apache-2.0 | github.com/Kotlin/kotlinx.coroutines |
+| ZXing core | 3.5.4 | Apache-2.0 | github.com/zxing/zxing |
+| JUnit | 4.13.2 | EPL-1.0 | junit.org |
+
+## Web libraries
+| Library | Version | Licence |
+|---|---|---|
+| React, React DOM | 19.3.1 | MIT |
+| Vite | 8.4.3 | MIT |
+| @vitejs/plugin-react | 6.3.1 | MIT |
+| Tailwind CSS, @tailwindcss/vite | 4.3.5 | MIT |
+| TypeScript | 5.9.3 | Apache-2.0 |
+| Vitest | 4.1.12 | MIT |
+| @zxing/browser, @zxing/library | 0.2.1 / 0.23.0 | MIT / Apache-2.0 |
+| @peculiar/x509 | 3.1.0 | MIT |
+| asn1js | 4.1.0 | BSD-3-Clause |
+| Firebase JS SDK | 13.5.1 | Apache-2.0 |

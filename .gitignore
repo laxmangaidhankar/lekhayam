@@ -1,0 +1,31 @@
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+.vscode/
+
+# Gradle / Android
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+android/app/google-services.json
+
+# Large binaries fetched by tools/*.ps1
+android/app/libs/*.aar
+models/
+
+# Web
+web/node_modules/
+web/dist/
+web/.env.local
+web/coverage/
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
