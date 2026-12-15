@@ -59,6 +59,7 @@ class HomeViewModel @Inject constructor(
     val photo: Bitmap? = profiles.photo()
     val cameraReady: StateFlow<Boolean> = settings.settings.map { it.cameraReady }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
     val live: StateFlow<LiveState> = coordinator.state
+    val capturing: StateFlow<Boolean> = com.dhandrishti.app.capture.CaptureService.isRunning
     val unmatched: StateFlow<List<UnmatchedUi>> = unmatchedDao.observeOpen().map { l -> l.map(UnmatchedMapper::map) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val testTools = BuildConfig.DEBUG

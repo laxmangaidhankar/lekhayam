@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -32,12 +31,12 @@ import com.dhandrishti.app.ui.calibrate.CalibrationScreen
 import com.dhandrishti.app.ui.home.HomeScreen
 import com.dhandrishti.app.ui.ledger.LedgerScreen
 import com.dhandrishti.app.ui.settings.SettingsScreen
-import com.dhandrishti.app.ui.udhaar.UdhaarScreen
+import com.dhandrishti.app.ui.home.CaptureScreen
 
 object Routes {
     const val HOME = "home"
     const val LEDGER = "ledger"
-    const val UDHAAR = "udhaar"
+    const val CAPTURE = "capture"
     const val SETTINGS = "settings"
     const val CALIBRATE = "calibrate"
 }
@@ -47,7 +46,6 @@ private data class Tab(val route: String, @param:StringRes val label: Int, val i
 private val tabs = listOf(
     Tab(Routes.HOME, R.string.nav_live, Icons.Filled.Home),
     Tab(Routes.LEDGER, R.string.nav_ledger, Icons.AutoMirrored.Filled.List),
-    Tab(Routes.UDHAAR, R.string.nav_udhaar, Icons.Filled.MenuBook),
     Tab(Routes.SETTINGS, R.string.nav_settings, Icons.Filled.Settings),
 )
 
@@ -58,7 +56,7 @@ fun AppNav(onLock: () -> Unit) {
     val current = backStack?.destination?.route
     Scaffold(
         bottomBar = {
-            NavigationBar(containerColor = Paper) {
+            if (current != Routes.CAPTURE && current != Routes.CALIBRATE) NavigationBar(containerColor = Paper) {
                 tabs.forEach { tab ->
                     NavigationBarItem(
                         selected = current == tab.route,
@@ -75,9 +73,9 @@ fun AppNav(onLock: () -> Unit) {
         },
     ) { padding ->
         NavHost(nav, startDestination = Routes.HOME, Modifier.padding(padding)) {
-            composable(Routes.HOME) { HomeScreen(onSetupCamera = { nav.navigate(Routes.CALIBRATE) }, onSeeAll = { nav.goTab(Routes.LEDGER) }) }
+            composable(Routes.HOME) { HomeScreen(onSetupCamera = { nav.navigate(Routes.CALIBRATE) }, onCapture = { nav.navigate(Routes.CAPTURE) }) }
             composable(Routes.LEDGER) { LedgerScreen() }
-            composable(Routes.UDHAAR) { UdhaarScreen() }
+            composable(Routes.CAPTURE) { CaptureScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.SETTINGS) { SettingsScreen(onSetupCamera = { nav.navigate(Routes.CALIBRATE) }, onLock = onLock) }
             composable(Routes.CALIBRATE) { CalibrationScreen(onDone = { nav.popBackStack() }) }
         }

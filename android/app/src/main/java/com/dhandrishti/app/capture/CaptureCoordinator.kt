@@ -40,6 +40,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.util.UUID
+import com.dhandrishti.core.model.EntryType
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -70,7 +71,10 @@ class CaptureCoordinator @Inject constructor(
     private val unmatchedDao: UnmatchedDao,
     private val llm: LlmResolver,
     private val perf: PerfTracker,
+    @param:dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) {
+    private val udhaarOffText get() = context.getString(com.dhandrishti.app.R.string.udhaar_off)
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _state = MutableStateFlow(LiveState())
     val state: StateFlow<LiveState> = _state.asStateFlow()
@@ -137,6 +141,12 @@ class CaptureCoordinator @Inject constructor(
     private fun withSource(d: SaleDraft) = if (demo) d.copy(source = CaptureSource.DEMO) else d
 
     private suspend fun route(draft: SaleDraft, signals: List<Signal>) {
+        // Cash only for now: udhaar is parked in "Check these" so nothing is lost and nothing wrong is saved.
+        if (!UDHAAR_ENABLED && draft.type != EntryType.SALE) {
+            logDraftUnmatched(draft, "udhaar off")
+            notice(udhaarOffText)
+            return
+        }
         when (CommitPolicy.decide(draft.confidenceBp, llm.available)) {
             CommitAction.PENDING_COMMIT -> pending(draft)
             CommitAction.CONFIRM -> confirm(draft)
@@ -249,6 +259,9 @@ class CaptureCoordinator @Inject constructor(
     private fun say(text: String) = tts.speak(text, lang)
 
     companion object {
+        /** Udhaar capture is switched off in this phase (cash only). */
+        const val UDHAAR_ENABLED = false
+
         const val UNDO_MS = 5000L
         const val LISTEN_MS = 6000L
         private const val TAG = "CaptureCoordinator"

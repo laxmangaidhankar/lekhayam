@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,7 +77,7 @@ private fun granted(ctx: Context, p: String) = ContextCompat.checkSelfPermission
  * a listening row with Stop, and the last thing the microphone heard.
  */
 @Composable
-fun CaptureControls(testTools: Boolean, vm: CaptureViewModel = hiltViewModel()) {
+fun CaptureControls(testTools: Boolean, autoStart: Boolean = false, vm: CaptureViewModel = hiltViewModel()) {
     val ctx = LocalContext.current
     val running by vm.running.collectAsStateWithLifecycle()
     val audioState by vm.audioState.collectAsStateWithLifecycle()
@@ -91,6 +92,7 @@ fun CaptureControls(testTools: Boolean, vm: CaptureViewModel = hiltViewModel()) 
         }
         if (need.all { granted(ctx, it) }) CaptureService.start(ctx, camera = true) else perms.launch(need.toTypedArray())
     }
+    LaunchedEffect(Unit) { if (autoStart && !running) start() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (!running) {
             Row(

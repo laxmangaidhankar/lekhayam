@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -53,7 +55,7 @@ class SignatureState {
 @Composable
 fun SignaturePad(state: SignatureState, modifier: Modifier = Modifier) {
     Canvas(
-        modifier.fillMaxWidth().height(200.dp).background(Color.White).border(1.dp, Color.Gray)
+        modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(20.dp)).background(Color.White).border(1.dp, Color(0xFF111111), RoundedCornerShape(20.dp))
             .pointerInput(Unit) {
                 state.width = size.width; state.height = size.height
                 detectDragGestures(

@@ -3,6 +3,8 @@ package com.dhandrishti.app.ui.home
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -21,6 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.HelpOutline
@@ -51,6 +55,7 @@ import com.dhandrishti.app.ui.components.CardShape
 import com.dhandrishti.app.ui.components.ListTile
 import com.dhandrishti.app.ui.components.SectionCard
 import com.dhandrishti.app.ui.components.SectionLabel
+import com.dhandrishti.app.ui.theme.Alarm
 import com.dhandrishti.app.ui.theme.Hairline
 import com.dhandrishti.app.ui.theme.Ink
 import com.dhandrishti.app.ui.theme.Muted
@@ -72,26 +77,18 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun HomeScreen(onSetupCamera: () -> Unit, onSeeAll: () -> Unit = {}, vm: HomeViewModel = hiltViewModel()) {
+fun HomeScreen(onSetupCamera: () -> Unit, onCapture: () -> Unit, vm: HomeViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
-    val live by vm.live.collectAsStateWithLifecycle()
     val profile by vm.profile.collectAsStateWithLifecycle()
     val cameraReady by vm.cameraReady.collectAsStateWithLifecycle()
-    val unmatched by vm.unmatched.collectAsStateWithLifecycle()
-    val receipt by vm.receipt.collectAsStateWithLifecycle()
+    val running by vm.capturing.collectAsStateWithLifecycle()
     var showEntry by remember { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
-    var converting by remember { mutableStateOf<UnmatchedUi?>(null) }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // Header: shop name + owner photo, then the greeting.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(profile.storeName.lowercase() + ".", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-            vm.photo?.let { Image(it.asImageBitmap(), null, Modifier.size(44.dp).clip(CircleShape).border(1.dp, Ink, CircleShape), contentScale = ContentScale.Crop) }
-        }
         Column {
             Text(stringResource(greeting()), style = MaterialTheme.typography.headlineLarge)
             Text(profile.ownerName.substringBefore(' ') + ".", style = MaterialTheme.typography.displayMedium)
@@ -102,11 +99,7 @@ fun HomeScreen(onSetupCamera: () -> Unit, onSeeAll: () -> Unit = {}, vm: HomeVie
         TodayTiles(ui.today)
 
         SectionLabel(stringResource(R.string.sec_live))
-        CaptureControls(vm.testTools)
-        live.pending?.let { PendingCard(it, vm::undo, vm::commitNow, vm::editPending) }
-        live.confirm?.let { ConfirmCard(it, vm::accept, vm::reject) }
-        live.lastMessage?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Muted) }
-        CheckTheseCard(unmatched, onConvert = { converting = it }, onDismiss = { vm.dismissUnmatched(it.id) })
+        StartCard(running, onCapture)
 
         SectionLabel(stringResource(R.string.sec_quick))
         ListTile(stringResource(R.string.manual_title), Icons.Outlined.AddCircleOutline, subtitle = stringResource(R.string.manual_sub)) { showEntry = true }
@@ -115,21 +108,27 @@ fun HomeScreen(onSetupCamera: () -> Unit, onSeeAll: () -> Unit = {}, vm: HomeVie
             subtitle = stringResource(if (cameraReady) R.string.setup_camera_done else R.string.setup_camera_pending), onClick = onSetupCamera,
         )
         ListTile(stringResource(R.string.help_title), Icons.Outlined.HelpOutline, subtitle = stringResource(R.string.help_sub)) { showHelp = true }
-
-        SectionLabel(stringResource(R.string.sec_recent))
-        if (ui.recent.isEmpty()) Text(stringResource(R.string.no_entries_yet), style = MaterialTheme.typography.bodyLarge, color = Muted)
-        ui.recent.forEach { EntryRow(it, onReceipt = { vm.makeReceipt(it) }) }
-        if (ui.recent.isNotEmpty()) TextButton(onSeeAll, Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.see_all)) }
         Spacer(Modifier.height(12.dp))
     }
     if (showEntry) EntrySheet(onDismiss = { showEntry = false }) { vm.add(it); showEntry = false }
     if (showHelp) HelpSheet { showHelp = false }
-    live.editDraft?.let { d -> EntrySheet(initial = d, onDismiss = vm::clearEdit) { vm.add(it); vm.clearEdit() } }
-    converting?.let { u ->
-        val initial = u.hintPaise?.let { SaleDraft.manual(EntryType.SALE, PaymentMode.CASH, it) }
-        EntrySheet(initial = initial, onDismiss = { converting = null }) { vm.add(it, u.id); converting = null }
+}
+
+/** Big black card: opens the live page (which starts the camera and mic). */
+@Composable
+private fun StartCard(running: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(CardShape).background(Ink).clickable(onClick = onClick).padding(22.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(if (running) R.string.capture_running else R.string.start_capture), color = Paper, style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(if (running) R.string.capture_open else R.string.start_capture_help), color = Paper.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
+        }
+        Box(Modifier.size(64.dp).clip(CircleShape).background(Paper), contentAlignment = Alignment.Center) {
+            Icon(if (running) Icons.Filled.Videocam else Icons.Filled.Mic, null, Modifier.size(34.dp), tint = if (running) Alarm else Ink)
+        }
     }
-    receipt?.let { ReceiptDialog(it.sale, it.file, vm::closeReceipt) }
 }
 
 private fun greeting(): Int = when (LocalTime.now().hour) {
@@ -161,17 +160,13 @@ private fun WeekStrip(active: Set<LocalDate>) {
     }
 }
 
-/** White tile for cash, black tile for udhaar (like a day/night pair). */
+/** White tile for cash taken today, black tile for the number of entries. */
 @Composable
 private fun TodayTiles(t: DayTotals) {
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Tile(stringResource(R.string.tile_cash), Money.format(t.cashPaise), dark = false, Modifier.weight(1f))
-        Tile(stringResource(R.string.tile_udhaar), Money.format(t.udhaarGivenPaise), dark = true, Modifier.weight(1f))
+        Tile(stringResource(R.string.tile_entries), t.salesCount.toString(), dark = true, Modifier.weight(1f))
     }
-    Text(
-        stringResource(R.string.today_footer, t.salesCount, Money.format(t.udhaarRepaidPaise)),
-        Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = Muted, textAlign = TextAlign.Center,
-    )
 }
 
 @Composable

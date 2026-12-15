@@ -185,3 +185,19 @@ Requested by the team: the app is now a record-keeping tool only. Nothing about 
 - **Database:** Room v2 with destructive migration. Old test data is wiped on upgrade.
 - **Tests:** `:core:test :app:testDebugUnitTest :app:assembleDebug` all pass.
 - **Needs the team:** a real-device check of registration, the live camera and the receipt share/print. Real voice still needs the speech model (`tools/push_models.ps1`). Until then, use the debug "type what was said" box.
+
+## Clean home + capture page + validation (2026-12-15)
+- Home: greeting ("Good Morning, <name>."), week strip, today tiles (cash, entries), one "Start capturing" card, quick actions. The shop name/photo header and the Recent list are gone.
+- New Live capture page (route `capture`, no bottom bar). It starts the camera and mic on entry. The undo/confirm cards and "Check these" live here.
+- Udhaar switched off for this phase: tab removed, entry sheet cash-only. A spoken udhaar goes to "Check these" (`CaptureCoordinator.UDHAAR_ENABLED = false`).
+- Validation (`core/util/Validate.kt`, 6 tests):
+  - names: 2–40 letters, Devanagari allowed;
+  - mobile: 10 digits starting 6–9;
+  - PIN: 4 digits, not 1111/1234/9876;
+  - amount: ₹1–50,000, 2 decimals;
+  - quantity: number with ≤3 decimals plus unit (kg, g, pc, dozen, L, ml) and per-unit maximums. Spoken "अर्धा किलो" pre-fills 0.5 kg.
+- Registration/login redesign:
+  - step header with progress bars;
+  - errors under each field;
+  - 4-box PIN entry;
+  - login auto-submits on the 4th digit and locks for 30 s after 5 wrong tries.

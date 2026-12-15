@@ -238,9 +238,9 @@
     <string name="receipt_thanks">Thank you, visit again</string>
 
     <string name="start_capture_help">Camera and mic record each sale. Just speak the amount.</string>
-    <string name="greet_morning">good morning,</string>
-    <string name="greet_afternoon">good afternoon,</string>
-    <string name="greet_evening">good evening,</string>
+    <string name="greet_morning">Good Morning,</string>
+    <string name="greet_afternoon">Good Afternoon,</string>
+    <string name="greet_evening">Good Evening,</string>
     <string name="sec_today">Today</string>
     <string name="sec_live">Live capture</string>
     <string name="sec_quick">Quick actions</string>
@@ -250,7 +250,7 @@
     <string name="today_footer">%1$d entries · %2$s udhaar paid back</string>
     <string name="setup_camera_pending">Not done yet. Takes one minute.</string>
     <string name="setup_camera_done">Done. Tap to adjust.</string>
-    <string name="manual_sub">Cash or udhaar, with items</string>
+    <string name="manual_sub">Cash sale with items and quantity</string>
     <string name="help_title">Help &amp; support</string>
     <string name="help_sub">How to speak, receipts, tips</string>
     <string name="see_all">See all records</string>
@@ -266,4 +266,34 @@
     <string name="help_5_b">Tap the receipt icon on any entry to make a PDF with your items, total and signature. Share it on WhatsApp or print it.</string>
     <string name="help_6_t">Speech language</string>
     <string name="help_6_b">Marathi and Hindi are supported. Change it in Settings.</string>
+    <string name="help_qty">Quantity</string>
+    <string name="help_qty_b">Add quantity in kg, g, pieces, dozen, litre or ml. It is printed on the receipt.</string>
+
+    <string name="err_required">Please fill this in</string>
+    <string name="err_too_short">Too short</string>
+    <string name="err_too_long">Too long (max 40 letters)</string>
+    <string name="err_bad_chars">Use letters only (numbers and . &amp; - are fine)</string>
+    <string name="err_bad_mobile">Enter a 10-digit mobile number starting with 6, 7, 8 or 9</string>
+    <string name="err_pin_length">PIN must be 4 digits</string>
+    <string name="err_pin_easy">Too easy to guess. Avoid 1111 or 1234.</string>
+    <string name="err_bad_number">Enter a number, like 2 or 1.5</string>
+    <string name="err_too_small">Too small</string>
+    <string name="err_too_large">Too large</string>
+    <string name="err_amount">Enter an amount from ₹1 to ₹50,000</string>
+    <string name="err_item_name">Write the item name</string>
+    <string name="err_login_locked">Too many wrong tries. Try again in %1$d seconds.</string>
+    <string name="unit">Unit</string>
+    <string name="qty_number">Qty</string>
+    <string name="welcome_big">Welcome.</string>
+    <string name="welcome_back">Welcome back,</string>
+    <string name="reg_step_of">Step %1$d of %2$d</string>
+    <string name="reg_mobile_hint">Used to log in. Stays on this phone.</string>
+    <string name="reg_photo_help">A clear photo of your face. It stays on this phone.</string>
+    <string name="reg_pin_help">You will enter this PIN every time you open the app.</string>
+    <string name="login_help">Enter your 4-digit PIN</string>
+    <string name="capture_title">Live capture</string>
+    <string name="capture_running">Capturing now</string>
+    <string name="capture_open">Tap to open the live screen</string>
+    <string name="udhaar_off">Udhaar is turned off for now. Saved to Check these.</string>
+    <string name="tile_entries">Entries</string>
 </resources>

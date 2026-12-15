@@ -23,7 +23,7 @@ import com.dhandrishti.app.ui.theme.Paper
 private val steps = listOf(
     R.string.help_1_t to R.string.help_1_b,
     R.string.help_2_t to R.string.help_2_b,
-    R.string.help_3_t to R.string.help_3_b,
+    R.string.help_qty to R.string.help_qty_b,
     R.string.help_4_t to R.string.help_4_b,
     R.string.help_5_t to R.string.help_5_b,
     R.string.help_6_t to R.string.help_6_b,
