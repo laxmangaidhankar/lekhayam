@@ -1,13 +1,14 @@
 <div align="center">
 
-<img src="docs/images/banner.svg" alt="DhanDrishti" width="720"/>
 
-### Speak the sale. The book writes itself.
+<img src="docs/images/banner.svg" alt="Lekhayam" width="720"/>
+
+### Every Sale Counts.
 
 **An offline-first, hands-free voice and vision sales ledger built for India's informal micro-merchants.**
 
 Put the phone on a stand, tap **Start capturing**, and say *"टोमॅटो चाळीस, कांदा साठ"*.
-DhanDrishti records every item and the total, reads it back, and makes a **PDF receipt with your signature**,
+Lekhayam records every item and the total, reads it back, and makes a **PDF receipt with your signature**,
 ready to share on WhatsApp or print.
 
 No typing · No extra hardware · No internet · Marathi & Hindi
@@ -20,15 +21,15 @@ No typing · No extra hardware · No internet · Marathi & Hindi
 [![Speech](https://img.shields.io/badge/Speech-%E0%A4%AE%E0%A4%B0%E0%A4%BE%E0%A4%A0%E0%A5%80%20%C2%B7%20%E0%A4%B9%E0%A4%BF%E0%A4%82%E0%A4%A6%E0%A5%80-FF7A00?style=flat-square)](#-what-to-say)
 [![Core tests](https://img.shields.io/badge/core%20tests-57%20passing-2EA44F?style=flat-square)](#-tests)
 
-**[Why](#-why-dhandrishti)** · **[Live proof](#-live-proof-voice--items--ledger)** · **[Screens](#-screens)** ·
+**[Why](#-why-lekhayam)** · **[Live proof](#-live-proof-voice--items--ledger)** · **[Screens](#-screens)** ·
 **[Features](#-features)** · **[What to say](#-what-to-say)** · **[Architecture](#-architecture)** ·
 **[Privacy](#-data--privacy)** · **[Quick start](#-quick-start)** · **[Tests](#-tests)** · **[Troubleshooting](#-troubleshooting)**
 
 <br/>
 
-<img src="docs/images/home.png" alt="DhanDrishti home screen" width="280"/>
+<img src="docs/images/home.png" alt="Lekhayam home screen" width="280"/>
 &nbsp;&nbsp;&nbsp;
-<img src="docs/images/speaking.png" alt="Speaking a sale into DhanDrishti" width="280"/>
+<img src="docs/images/speaking.png" alt="Speaking a sale into Lekhayam" width="280"/>
 
 <sub>Built for the <b>iQOO AI Hackathon</b>: FinTech & Commerce track</sub>
 
@@ -36,13 +37,13 @@ No typing · No extra hardware · No internet · Marathi & Hindi
 
 ---
 
-## 💡 Why DhanDrishti
+## 💡 Why Lekhayam
 
 Millions of street vendors, *thela* owners and neighbourhood shops run fast cash businesses where
 bookkeeping breaks down. Typing every sale into an app is impossible with wet hands and a crowded counter. Paper
 notebooks are filled in from memory at night, if at all, so the day's real sales are guesswork.
 
-DhanDrishti turns an ordinary phone propped on the counter into a **listener that keeps the book**:
+Lekhayam turns an ordinary phone propped on the counter into a **listener that keeps the book**:
 
 - 🗣 **Hands-free:** say the sale the way you'd tell a helper. Items, quantities and prices are picked out of one
   sentence, and the total is added up for you.
@@ -54,7 +55,7 @@ DhanDrishti turns an ordinary phone propped on the counter into a **listener tha
 
 ### How it compares
 
-| | **DhanDrishti** | Paper notebook | Typing-based ledger apps | Billing / POS machine |
+| | **Lekhayam** | Paper notebook | Typing-based ledger apps | Billing / POS machine |
 |---|---|---|---|---|
 | **Recording a sale** | Speak one sentence, hands stay free | Write by hand | Type amount and items | Key in or scan items |
 | **Item lines + total** | From speech; total = sum of items | Manual | Manual | Yes, needs an item catalogue |
@@ -220,7 +221,7 @@ flowchart LR
     end
 ```
 
-DhanDrishti separates pure domain logic (`:core`) from Android hardware pipelines (`:app`), so speech parsing and
+Lekhayam separates pure domain logic (`:core`) from Android hardware pipelines (`:app`), so speech parsing and
 fusion rules are tested without a device.
 
 | Module | Contents |
@@ -417,7 +418,7 @@ VouchAI/
 
 <div align="center">
 <br/>
-<img src="docs/images/banner.svg" alt="DhanDrishti" width="260"/>
+<img src="docs/images/banner.svg" alt="Lekhayam" width="260"/>
 <br/>
 <sub>Made for the vendors who keep India's streets running.</sub>
 </div>
