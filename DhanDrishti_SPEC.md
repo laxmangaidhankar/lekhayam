@@ -1,4 +1,4 @@
-# DhanDrishti — Technical Design Specification (v1.1)
+# Lekhayam — Technical Design Specification (v1.1)
 
 > **v1.1 changes:** Firebase on the free **Spark** plan with **no Cloud Functions** — device attestation is verified in the lender's browser. The Android project is created by the Android Studio wizard first (§2.1). "DhanDrishti" is the working name; the display name may change (§2.2).
 
