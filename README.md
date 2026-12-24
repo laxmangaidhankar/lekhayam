@@ -26,12 +26,8 @@ No typing · No extra hardware · No internet · Marathi & Hindi
 **[Privacy](#-data--privacy)** · **[Quick start](#-quick-start)** · **[Tests](#-tests)** · **[Troubleshooting](#-troubleshooting)**
 
 <br/>
+<img width="1502" height="868" alt="image" src="https://github.com/user-attachments/assets/648d7882-343e-4080-bc9b-5cf8e2640b2c" />
 
-<img src="docs/images/home.png" alt="Lekhayam home screen" width="280"/>
-&nbsp;&nbsp;&nbsp;
-<img src="docs/images/speaking.png" alt="Speaking a sale into Lekhayam" width="280"/>
-
-<sub>Built for the <b>iQOO AI Hackathon</b>: FinTech & Commerce track</sub>
 
 </div>
 
@@ -112,18 +108,16 @@ makes a receipt PDF on request. All money is a whole number of **paise** (`Long`
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/images/registartion.png" width="230"/><br/><b>Registration</b><br/><sub>Shop details · photo · signature · PIN</sub></td>
-<td align="center" width="33%"><img src="docs/images/login.png" width="230"/><br/><b>Login</b><br/><sub>Mobile + 4-box PIN, offline</sub></td>
-<td align="center" width="33%"><img src="docs/images/home.png" width="230"/><br/><b>Home</b><br/><sub>Greeting · week strip · today · Start capturing</sub></td>
+<img width="1280" height="894" alt="image" src="https://github.com/user-attachments/assets/288bb3ea-4e7d-47bc-9b35-27ffe4015668" />
+
 </tr>
 <tr>
-<td align="center"><img src="docs/images/capture.png" width="230"/><br/><b>Live capture</b><br/><sub>Camera + mic · what was heard</sub></td>
-<td align="center"><img src="docs/images/undo.png" width="230"/><br/><b>5-second undo</b><br/><sub>Items · total · Undo / Edit / OK</sub></td>
-<td align="center"><img src="docs/images/entry.png" width="230"/><br/><b>Add by hand</b><br/><sub>Item · qty + unit · amount, validated</sub></td>
+<img width="1170" height="1072" alt="image" src="https://github.com/user-attachments/assets/e7b2f93b-0a8c-4def-b51f-b9f30a22bf2f" />
+
 </tr>
 <tr>
-<td align="center"><img src="docs/images/receipt.png" width="230"/><br/><b>PDF receipt</b><br/><sub>Items · total · signature · share / print</sub></td>
-<td align="center"><img src="docs/images/settings.png" width="230"/><br/><b>Settings</b><br/><sub>Profile · camera · language · lock</sub></td>
+<img width="1470" height="772" alt="Screenshot 2026-12-24 231151" src="https://github.com/user-attachments/assets/8e62719b-4ad2-4d2a-b515-730bb9cdbd8f" />
+
 </tr>
 </table>
 
