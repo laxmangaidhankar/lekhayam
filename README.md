@@ -132,6 +132,12 @@ makes a receipt PDF on request. All money is a whole number of **paise** (`Long`
 
 ---
 
+--- 
+### System Architecture
+
+<img width="686" height="965" alt="image" src="https://github.com/user-attachments/assets/2d4b2140-12be-4dd8-9ec8-78e35c7f5bae" />
+
+
 ## ✨ Features
 
 | Module | What the vendor gets |
@@ -265,6 +271,13 @@ fusion rules are tested without a device.
 
 ---
 
+---
+
+### Database Schema 
+
+<img width="801" height="796" alt="image" src="https://github.com/user-attachments/assets/2833c168-c7c8-4a4a-8f37-ec6385c457b7" />
+
+---
 ## 🔒 Data & privacy
 
 | Data | Where it lives | Leaves the phone? |
